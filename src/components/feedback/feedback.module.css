@@ -1,0 +1,98 @@
+/* Same column as the pages' <main>, so both line up with the content. */
+.topBar,
+.section {
+  width: min(100%, 42rem);
+  margin-inline: auto;
+  padding-inline: var(--space-4);
+}
+
+.topBar {
+  display: flex;
+  justify-content: flex-end;
+  padding-block-start: var(--space-4);
+}
+
+.topButton,
+.form button {
+  gap: var(--space-2);
+}
+
+.section {
+  padding-block-end: var(--space-5);
+  scroll-margin-block-start: var(--space-4);
+}
+
+.form,
+.field {
+  display: grid;
+}
+
+.form {
+  gap: var(--space-4);
+}
+
+.field {
+  gap: var(--space-1);
+}
+
+.field textarea,
+.field input {
+  width: 100%;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-tint);
+  color: var(--text-primary);
+}
+
+.field textarea {
+  min-height: 8rem;
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+  resize: vertical;
+}
+
+.field input {
+  min-height: 44px;
+  border-radius: var(--radius-full);
+  padding-inline: var(--space-3);
+}
+
+.field textarea:focus-visible,
+.field input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.field [aria-invalid="true"] {
+  border-color: var(--negative);
+}
+
+.spinner {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}
+
+.notice {
+  position: fixed;
+  z-index: 2;
+  inset: auto var(--space-4) max(var(--space-7), env(safe-area-inset-bottom));
+  width: fit-content;
+  margin-inline: auto;
+}
+
+@media print {
+  .topBar,
+  .section {
+    display: none;
+  }
+}
