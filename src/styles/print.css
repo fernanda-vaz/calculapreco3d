@@ -1,0 +1,24 @@
+/* Paper identity of the printed report (section 2.7 of docs/planejamento.md). */
+@page {
+  size: A4 portrait;
+  margin: 16mm;
+
+  @bottom-right {
+    content: "Página " counter(page) " de " counter(pages);
+    color: var(--print-muted);
+    font-family: var(--font-geist), sans-serif;
+    font-size: var(--font-size-caption);
+  }
+}
+
+@media print {
+  html,
+  body {
+    background: var(--print-surface);
+    color: var(--print-text);
+  }
+
+  .ambient-background {
+    display: none;
+  }
+}
