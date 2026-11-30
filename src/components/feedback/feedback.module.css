@@ -1,9 +1,14 @@
-/* Same column as the pages' <main>, so both line up with the content. */
+/* Same column as the page's <main>, whatever its width, so both line up with the content. */
 .topBar,
 .section {
-  width: min(100%, 42rem);
+  width: min(100%, var(--page-width));
   margin-inline: auto;
   padding-inline: var(--space-4);
+}
+
+/* On the wider pages the form keeps a readable width, starting at the content's left edge. */
+.section > :global(.glass) {
+  max-width: calc(var(--content-width) - 2 * var(--space-4));
 }
 
 .topBar {
