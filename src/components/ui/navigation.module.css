@@ -1,0 +1,105 @@
+.sheet {
+  inset: auto 0 0;
+  margin: 0 auto;
+  width: min(100%, 44rem);
+  max-width: 100%;
+  max-height: none;
+  overflow: visible;
+  background: none;
+  color: var(--text-primary);
+}
+
+:global(.glass).sheetSurface {
+  max-height: min(85dvh, 48rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  padding: var(--space-4);
+  padding-bottom: max(var(--space-4), env(safe-area-inset-bottom));
+}
+
+@media not (prefers-reduced-transparency: reduce) {
+  :global(.glass).sheetSurface {
+    backdrop-filter: blur(var(--blur-lg)) saturate(var(--glass-saturate));
+  }
+}
+
+.sheet::backdrop {
+  background: var(--glass-tint);
+}
+
+.sheetHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-block-end: var(--space-4);
+}
+
+.sheetHeader h2 {
+  font-size: var(--font-size-title);
+  line-height: var(--line-height-title);
+  font-weight: 600;
+}
+
+.sheetContent {
+  min-width: 0;
+}
+
+:global(.glass).tabBar {
+  position: fixed;
+  z-index: 1;
+  inset: auto var(--space-4) max(var(--space-4), env(safe-area-inset-bottom));
+  margin-inline: auto;
+  max-width: 32rem;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-radius: var(--radius-full);
+}
+
+.tabLink {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  border-radius: var(--radius-full);
+  color: var(--text-secondary);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  text-align: center;
+}
+
+.tabLink[aria-current="page"] {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.tabLink[aria-current="page"]::after {
+  position: absolute;
+  inset-block-end: var(--space-1);
+  content: '';
+  width: var(--space-1);
+  height: var(--space-1);
+  border-radius: var(--radius-full);
+  background: var(--text-primary);
+}
+
+.tabLink:active {
+  background: var(--glass-fill-strong);
+}
+
+.tabLink:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media print {
+  .tabBar,
+  .sheet {
+    display: none;
+  }
+}
