@@ -61,6 +61,7 @@ export type Piece = {
   postProcessMin: number;
   filamentPricePerKg?: number;
   margin: number;
+  /** Record of the tax in force when the piece was saved. Calculations use Params.defaultTaxRate. */
   taxRate: number;
   preferredChannelId?: string;
   updatedAt: string;

@@ -118,8 +118,13 @@ describe('PrintReport', () => {
     expect(screen.getByText(taxNotice)).toBeDefined();
     cleanup();
 
-    renderReport({ params: { ...params, defaultTaxRate: 0.06 }, pieces: [{ ...topper, taxRate: 0.06 }] });
+    // The piece still records 0%, but the calculation follows the parameters.
+    renderReport({ params: { ...params, defaultTaxRate: 0.06 }, pieces: [{ ...topper, extras: [] }] });
     expect(screen.queryByText(taxNotice)).toBeNull();
+    const card = within(screen.getByRole('region', { name: 'Topper de bolo' }));
+    expect(card.getByText('Imposto').parentElement?.textContent).toContain('6%');
+    // (15.85 + 6.85) / (1 − 12% − 6% − 30%) = 43.65, rounded up to 43.90 (RN-13).
+    expect(card.getByText('Preço indicado').parentElement?.textContent).toContain('R$ 43,90');
   });
 
   it('explains an empty list of pieces and incomplete parameters', () => {
