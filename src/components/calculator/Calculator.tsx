@@ -17,6 +17,7 @@ import { NumberField } from '../ui/NumberField';
 import { Stepper } from '../ui/Stepper';
 import { Toast } from '../ui/Toast';
 import { ChannelCard, CostBreakdownBar, PriceHero } from './Results';
+import { PriceSimulation } from './PriceSimulation';
 import styles from './calculator.module.css';
 
 const extraOptions: SelectOption[] = [
@@ -132,6 +133,7 @@ export function Calculator({ initialPiece }: { initialPiece?: Piece } = {}) {
               </ul>
             )}
           </GlassCard>
+          <PriceSimulation cost={result.cost.totalCost} channels={channels} taxRate={taxRate} />
           <CostBreakdownBar cost={result.cost} />
         </>
       )}
