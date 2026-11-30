@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import type { ReactNode } from 'react';
+import { FeedbackButton } from '../components/feedback/FeedbackButton';
+import { FeedbackForm } from '../components/feedback/FeedbackForm';
 import { StorageNotice } from '../components/ui/StorageNotice';
 import { TabBar } from '../components/ui/TabBar';
 import '../styles/globals.css';
@@ -21,7 +23,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <span className="ambient-blob ambient-blob-cyan" />
           <span className="ambient-blob ambient-blob-magenta" />
         </div>
+        <FeedbackButton />
         {children}
+        <FeedbackForm />
         <TabBar />
         <StorageNotice />
       </body>
