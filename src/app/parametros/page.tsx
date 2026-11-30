@@ -10,6 +10,7 @@ import { paramsSchema } from '../../store/schema';
 import { useAppStore } from '../../store/useAppStore';
 import { Button } from '../../components/ui/Button';
 import { GlassCard } from '../../components/ui/GlassCard';
+import { PrintLink } from '../../components/report/PrintLink';
 import { NumberField } from '../../components/ui/NumberField';
 import { Select, type SelectOption } from '../../components/ui/Select';
 import styles from '../../components/calculator/calculator.module.css';
@@ -115,6 +116,7 @@ export default function ParamsPage() {
     <main className={styles.page}>
       <header className={styles.header}>
         <h1>Parâmetros</h1>
+        <PrintLink hint="O relatório usa os parâmetros salvos." />
       </header>
       <GlassCard title="Parâmetros de impressão">
         <form onSubmit={save}>

@@ -30,3 +30,17 @@ export function parseDecimal(input: string): number | null {
   const value = Number(normalized);
   return Number.isFinite(value) ? value : null;
 }
+
+export function formatDecimal(value: number, maximumFractionDigits = 2, minimumFractionDigits = 0): string {
+  return new Intl.NumberFormat('pt-BR', { minimumFractionDigits, maximumFractionDigits }).format(value);
+}
+
+/** Formats a calendar date written as YYYY-MM-DD, without shifting it across time zones. */
+export function formatIsoDate(isoDate: string): string {
+  return new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeZone: 'UTC' })
+    .format(new Date(`${isoDate}T00:00:00Z`));
+}
+
+export function formatLongDate(date: Date): string {
+  return new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long' }).format(date);
+}
