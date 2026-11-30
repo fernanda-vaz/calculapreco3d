@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ENERGY_TARIFFS } from '../../domain/energyTariffs';
 import { formatNumericInput, parseParameterNumber } from '../../domain/fieldValues';
 import { formatIsoMonth } from '../../domain/format';
@@ -56,6 +56,8 @@ export default function ParamsPage() {
   const [useCatalogPrice, setUseCatalogPrice] = useState(false);
   const [edits, setEdits] = useState<Partial<Record<Field, string>>>({});
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
+  const form = useRef<HTMLFormElement>(null);
+  const focusInvalid = useRef(false);
   const printerId = printer ?? params.printerId ?? '';
   const currentUf = stateUf === undefined ? params.stateUf : stateUf;
   const tariff = ENERGY_TARIFFS.find(({ uf }) => uf === currentUf);
@@ -69,6 +71,13 @@ export default function ParamsPage() {
     : energyEdited
       ? `Valor alterado por você. Não é mais a média de ${tariff.name} do catálogo.`
       : `Média do estado sem impostos (ANEEL, ${formatIsoMonth(tariff.referenceDate)}). Confira o valor por kWh na sua conta.`;
+
+  // After a refused save, focus goes to the first invalid field, which reads its error.
+  useEffect(() => {
+    if (!focusInvalid.current) return;
+    focusInvalid.current = false;
+    form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  }, [errors]);
 
   function clearDraft() {
     setPrinter(undefined);
@@ -108,10 +117,12 @@ export default function ParamsPage() {
         const key = path[0];
         if (fields.some((field) => field.key === key)) invalid[key as Field] ??= 'Revise o valor informado.';
       }
+      focusInvalid.current = true;
       setErrors(invalid);
       return;
     }
     if (Object.keys(invalid).length) {
+      focusInvalid.current = true;
       setErrors(invalid);
       return;
     }
@@ -127,7 +138,7 @@ export default function ParamsPage() {
         <PrintLink hint="O relatório usa os parâmetros salvos." />
       </header>
       <GlassCard title="Parâmetros de impressão">
-        <form onSubmit={save}>
+        <form ref={form} noValidate onSubmit={save}>
           <Select label="Estado" options={stateOptions} placeholder="Escolher estado"
             value={currentUf ?? (stateUf === null || params.energyPricePerKwh !== null ? 'sem-estado' : '')}
             onChange={(event) => {

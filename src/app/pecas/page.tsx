@@ -3,7 +3,7 @@
 import { Cube } from '@phosphor-icons/react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BottomSheet } from '../../components/ui/BottomSheet';
 import { Button } from '../../components/ui/Button';
 import { EmptyState } from '../../components/ui/EmptyState';
@@ -27,7 +27,16 @@ export default function PiecesPage() {
   const router = useRouter();
   const [pending, setPending] = useState<Piece | null>(null);
   const [notice, setNotice] = useState('');
+  const heading = useRef<HTMLHeadingElement>(null);
+  const focusHeading = useRef(false);
   const missingParams = Array.isArray(resolveParams(params, PRINTERS));
+
+  // The button that opened the confirmation is removed with its piece, so focus returns to the page title.
+  useEffect(() => {
+    if (!focusHeading.current) return;
+    focusHeading.current = false;
+    heading.current?.focus();
+  }, [pieces]);
 
   function duplicate(piece: Piece) {
     appStore.getState().savePiece({
@@ -42,6 +51,7 @@ export default function PiecesPage() {
 
   function remove() {
     if (!pending) return;
+    focusHeading.current = true;
     appStore.getState().deletePiece(pending.id);
     setPending(null);
     setNotice('Peça excluída.');
@@ -50,7 +60,7 @@ export default function PiecesPage() {
   return (
     <main className={styles.page}>
       <header className={styles.header}>
-        <h1>Peças</h1>
+        <h1 ref={heading} tabIndex={-1}>Peças</h1>
         {pieces.length > 0 && <PrintLink />}
       </header>
       {pieces.length > 0 && missingParams && <MissingParamsNotice />}
