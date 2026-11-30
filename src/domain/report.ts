@@ -12,11 +12,13 @@ type ReportSource = {
   pieces: readonly Piece[];
 };
 
-type PieceFields = Omit<Piece, 'id' | 'updatedAt'>;
+// `taxRate` is left out on purpose: it only records the tax in force when the piece was saved.
+type PieceFields = Omit<Piece, 'id' | 'updatedAt' | 'taxRate'>;
 
 function reportPiece(piece: Piece, params: Params, channels: readonly Channel[]) {
   // Same call the Calcular screen makes for a saved piece, so both always show the same values.
-  const result = evaluatePiece(draftFromPiece(piece), { ...params, defaultTaxRate: piece.taxRate }, PRINTERS, channels);
+  // The tax is always the current one from the parameters, never the one recorded in the piece.
+  const result = evaluatePiece(draftFromPiece(piece), params, PRINTERS, channels);
   const featured = result.status === 'ready'
     ? result.quotes.find(({ channel }) => channel.id === piece.preferredChannelId) ?? result.quotes[0]
     : undefined;
@@ -55,16 +57,17 @@ export function buildPriceReport({ params, channels, pieces }: ReportSource, pie
     feesReferenceDate: CHANNEL_FEES_REFERENCE_DATE,
     pieceNotFound: Boolean(pieceId) && selected.length === 0,
     pieces: missingParams ? [] : selected.map((piece) => reportPiece(piece, params, channels)),
-    // RN-14: each saved piece carries its own tax rate, which is the one used in its prices.
-    taxNotConsidered: selected.length > 0
-      ? selected.some(({ taxRate }) => taxRate === 0)
-      : params.defaultTaxRate === 0,
+    // RN-14: every price uses the current tax of the parameters.
+    taxNotConsidered: params.defaultTaxRate === 0,
   };
 }
 
 export type PriceReport = ReturnType<typeof buildPriceReport>;
 
-/** True when the piece on screen is exactly the saved one, so a report built from storage matches the screen. */
+/**
+ * True when the piece on screen is exactly the saved one, so a report built from storage matches the screen.
+ * The tax is not compared: screen and report both read it from the parameters.
+ */
 export function isSavedPieceCurrent(saved: Piece | undefined, current: PieceFields): boolean {
   if (!saved) return false;
 
@@ -75,7 +78,6 @@ export function isSavedPieceCurrent(saved: Piece | undefined, current: PieceFiel
     saved.postProcessMin === current.postProcessMin &&
     saved.filamentPricePerKg === current.filamentPricePerKg &&
     saved.margin === current.margin &&
-    saved.taxRate === current.taxRate &&
     saved.preferredChannelId === current.preferredChannelId &&
     saved.extras.length === current.extras.length &&
     saved.extras.every((extra, index) => {

@@ -135,7 +135,8 @@
 }
 
 @media print {
-  .tabBar,
+  /* Same specificity as the rule that lays the bar out, or that rule would win and the bar would print. */
+  :global(.glass).tabBar,
   .sheet {
     display: none;
   }

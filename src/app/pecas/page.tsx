@@ -8,11 +8,13 @@ import { BottomSheet } from '../../components/ui/BottomSheet';
 import { Button } from '../../components/ui/Button';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { GlassCard } from '../../components/ui/GlassCard';
+import { MissingParamsNotice } from '../../components/calculator/Results';
 import { PrintLink } from '../../components/report/PrintLink';
 import { Toast } from '../../components/ui/Toast';
 import { draftFromPiece, evaluatePiece } from '../../domain/calculator';
 import { formatBRL } from '../../domain/format';
 import { PRINTERS } from '../../domain/printers';
+import { resolveParams } from '../../domain/resolveParams';
 import type { Piece } from '../../domain/types';
 import { appStore, useAppStore } from '../../store/useAppStore';
 import styles from '../../components/calculator/calculator.module.css';
@@ -25,6 +27,7 @@ export default function PiecesPage() {
   const router = useRouter();
   const [pending, setPending] = useState<Piece | null>(null);
   const [notice, setNotice] = useState('');
+  const missingParams = Array.isArray(resolveParams(params, PRINTERS));
 
   function duplicate(piece: Piece) {
     appStore.getState().savePiece({
@@ -50,6 +53,7 @@ export default function PiecesPage() {
         <h1>Peças</h1>
         {pieces.length > 0 && <PrintLink />}
       </header>
+      {pieces.length > 0 && missingParams && <MissingParamsNotice />}
       {pieces.length === 0 && (
         <GlassCard>
           <EmptyState icon={<Cube />} message="Nenhuma peça salva." actionLabel="Calcular uma peça"
@@ -57,7 +61,7 @@ export default function PiecesPage() {
         </GlassCard>
       )}
       {pieces.map((piece) => {
-        const result = evaluatePiece(draftFromPiece(piece), { ...params, defaultTaxRate: piece.taxRate }, PRINTERS, channels);
+        const result = evaluatePiece(draftFromPiece(piece), params, PRINTERS, channels);
         const quote = result.status === 'ready'
           ? result.quotes.find(({ channel }) => channel.id === piece.preferredChannelId) ?? result.quotes[0]
           : undefined;

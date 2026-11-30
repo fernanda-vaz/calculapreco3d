@@ -12,6 +12,12 @@ export function formatBRL(amount: number): string {
   return currencyFormatter.format(amount).replace(/\u00a0/g, ' ');
 }
 
+/** Profit or loss with an explicit sign, so color is never the only cue: "+R$ 11,30", "−R$ 2,97". */
+export function formatSignedBRL(amount: number): string {
+  if (amount < 0) return `−${formatBRL(-amount)}`;
+  return amount > 0 ? `+${formatBRL(amount)}` : formatBRL(amount);
+}
+
 export function formatPercent(rate: number): string {
   return percentFormatter.format(rate);
 }
@@ -39,6 +45,14 @@ export function formatDecimal(value: number, maximumFractionDigits = 2, minimumF
 export function formatIsoDate(isoDate: string): string {
   return new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeZone: 'UTC' })
     .format(new Date(`${isoDate}T00:00:00Z`));
+}
+
+/** Month and year of a calendar date written as YYYY-MM-DD: "2026-11-27" becomes "nov/2026". */
+export function formatIsoMonth(isoDate: string): string {
+  const parts = new Intl.DateTimeFormat('pt-BR', { month: 'short', year: 'numeric', timeZone: 'UTC' })
+    .formatToParts(new Date(`${isoDate}T00:00:00Z`));
+  const part = (type: string) => parts.find((item) => item.type === type)?.value ?? '';
+  return `${part('month').replace('.', '')}/${part('year')}`;
 }
 
 export function formatLongDate(date: Date): string {

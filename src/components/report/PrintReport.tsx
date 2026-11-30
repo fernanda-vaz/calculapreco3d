@@ -178,7 +178,7 @@ function PieceCard({ entry }: { entry: ReportPiece }) {
     ['Filamento', valueOr(filamentPricePerKg, (price) => `${formatBRL(price)}/kg`)],
     ['Filamento total', `${formatDecimal(result.cost.totalFilamentG)} g`],
     ['Lucro desejado', formatPercent(piece.margin)],
-    ['Imposto', formatPercent(piece.taxRate)],
+    ['Imposto', formatPercent(result.piece.taxRate)],
   ];
 
   return (
