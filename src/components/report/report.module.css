@@ -339,6 +339,18 @@
     grid-template-columns: repeat(3, 1fr);
   }
 
+  /* Compact rows keep a piece card within a single A4 page. */
+  .card {
+    padding: var(--space-3);
+  }
+
+  .table th,
+  .table td {
+    padding-block: var(--space-1);
+    font-size: var(--font-size-caption);
+    line-height: var(--line-height-caption);
+  }
+
   .facts {
     grid-template-columns: repeat(4, 1fr);
   }
