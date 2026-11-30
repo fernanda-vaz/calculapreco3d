@@ -1,7 +1,7 @@
 import { computeCost } from './cost';
 import { parseDecimal } from './format';
 import { formatNumericInput, parseMarginPercent } from './fieldValues';
-import { priceForChannel } from './pricing';
+import { priceForChannel, profitAt } from './pricing';
 import { resolveParams } from './resolveParams';
 import type { Channel, Params, Piece, PieceExtra, Printer } from './types';
 
@@ -81,6 +81,16 @@ export function evaluatePiece(draft: PieceDraft, params: Params, printers: reado
 
 export function costShare(amount: number, total: number): string {
   return total > 0 ? `${amount / total * 100}%` : '0%';
+}
+
+export function simulateSale(input: string, cost: number, channels: readonly Channel[], taxRate: number) {
+  const price = parseDecimal(input);
+  if (price === null || price <= 0) return null;
+
+  return channels.filter(({ enabled }) => enabled).map((channel) => ({
+    channel,
+    result: profitAt(price, cost, channel, taxRate),
+  }));
 }
 
 export function numericFieldError(value: string, minimum: 'positive' | 'nonnegative'): string | undefined {
