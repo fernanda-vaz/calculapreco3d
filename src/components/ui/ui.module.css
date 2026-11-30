@@ -290,6 +290,16 @@
   padding: var(--space-3) var(--space-4);
 }
 
+.storageNotice {
+  position: fixed;
+  z-index: 2;
+  inset-inline: var(--space-4);
+  inset-block-end: max(var(--space-7), env(safe-area-inset-bottom));
+  width: fit-content;
+  max-width: calc(100% - 2 * var(--space-4));
+  margin-inline: auto;
+}
+
 .emptyState {
   display: grid;
   justify-items: center;
