@@ -9,6 +9,7 @@ export type MultiSelectItem = {
   value: string;
   quantity: string;
   unitCost: string;
+  customName?: string;
 };
 
 type MultiSelectProps = {
@@ -18,9 +19,10 @@ type MultiSelectProps = {
   onItemsChange: (items: MultiSelectItem[]) => void;
   disabled?: boolean;
   error?: string;
+  customOption?: string;
 };
 
-export function MultiSelect({ label, options, items, onItemsChange, disabled, error }: MultiSelectProps) {
+export function MultiSelect({ label, options, items, onItemsChange, disabled, error, customOption }: MultiSelectProps) {
   const available = options.flatMap<SelectOption>((option) => {
     if ('options' in option) {
       const remaining = option.options.filter((choice) => !items.some(({ value }) => value === choice.value));
@@ -46,7 +48,7 @@ export function MultiSelect({ label, options, items, onItemsChange, disabled, er
         <ul className={styles.selectedItems}>
           {items.map((item) => {
             const name = choices.find(({ value }) => value === item.value)?.label ?? item.value;
-            const updateItem = (fields: Partial<Pick<MultiSelectItem, 'quantity' | 'unitCost'>>) => {
+            const updateItem = (fields: Partial<Omit<MultiSelectItem, 'value'>>) => {
               onItemsChange(items.map((current) => current.value === item.value ? { ...current, ...fields } : current));
             };
 
@@ -63,6 +65,13 @@ export function MultiSelect({ label, options, items, onItemsChange, disabled, er
                     Remover
                   </Button>
                 </div>
+                {item.value === customOption && (
+                  <label className={styles.customMaterial}>
+                    Nome do material
+                    <input value={item.customName ?? ''} disabled={disabled}
+                      onChange={(event) => updateItem({ customName: event.currentTarget.value })} />
+                  </label>
+                )}
                 <NumberField
                   label="Quantidade"
                   aria-label={`Quantidade de ${name}`}
