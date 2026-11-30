@@ -1,7 +1,7 @@
 'use client';
 
 import { CircleNotch } from '@phosphor-icons/react';
-import { useId, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { Button } from '../ui/Button';
 import { GlassCard } from '../ui/GlassCard';
 import { SegmentedControl } from '../ui/SegmentedControl';
@@ -27,6 +27,16 @@ export function FeedbackForm() {
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
 
+  const form = useRef<HTMLFormElement>(null);
+  const focusInvalid = useRef(false);
+
+  // After a refused submit, focus goes to the first invalid field, which reads its error.
+  useEffect(() => {
+    if (!focusInvalid.current) return;
+    focusInvalid.current = false;
+    form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  }, [errors]);
+
   const messageId = `${id}-message`;
   const emailId = `${id}-email`;
 
@@ -45,6 +55,7 @@ export function FeedbackForm() {
     setSent(false);
 
     const parsed = parseFeedback({ type, message, email });
+    focusInvalid.current = !parsed.ok;
     setErrors(parsed.ok ? {} : parsed.errors);
     if (!parsed.ok) return;
 
@@ -64,7 +75,7 @@ export function FeedbackForm() {
   return (
     <section id="feedback" className={styles.section} aria-label="Fale com a gente">
       <GlassCard title="Fale com a gente">
-        <form className={styles.form} noValidate aria-busy={sending} onSubmit={submit}>
+        <form ref={form} className={styles.form} noValidate aria-busy={sending} onSubmit={submit}>
           <SegmentedControl label="Tipo" name="type" value={type} options={FEEDBACK_TYPES}
             onValueChange={setType} />
           <div className={styles.field}>

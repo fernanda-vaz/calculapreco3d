@@ -22,7 +22,7 @@ const marketplace: Channel = {
 };
 
 describe('PriceSimulation', () => {
-  it('uses the entered price and the matching tier, marks low margins and shows losses with a minus sign', async () => {
+  it('uses the entered price and the matching tier, marks low margins and shows profit and loss with an explicit sign', async () => {
     const user = userEvent.setup();
     render(<PriceSimulation cost={19} channels={[direct, marketplace, { ...direct, id: 'disabled', name: 'Canal desativado', enabled: false }]} taxRate={0} />);
     const input = screen.getByRole('textbox', { name: 'Preço de venda' });
@@ -30,7 +30,7 @@ describe('PriceSimulation', () => {
 
     const list = screen.getByRole('list', { name: 'Resultado da simulação por canal' });
     const [directResult, marketResult] = within(list).getAllByRole('listitem');
-    expect(within(directResult).getByText('R$ 1,03')).toBeDefined();
+    expect(within(directResult).getByText('+R$ 1,03')).toBeDefined();
     expect(within(directResult).getByText('5,14%')).toBeDefined();
     expect(within(directResult).getByText('Margem abaixo de 10%')).toBeDefined();
     expect(within(marketResult).getByText('A partir de R$ 20,00')).toBeDefined();

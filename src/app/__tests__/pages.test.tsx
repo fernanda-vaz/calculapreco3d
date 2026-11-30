@@ -81,6 +81,42 @@ describe('Parâmetros: energy tariff', () => {
   });
 });
 
+describe('Parâmetros: invalid values', () => {
+  it('moves focus to the first invalid field and explains it, without saving', async () => {
+    const user = userEvent.setup();
+    appStore.setState({ params: filledParams });
+    render(<ParamsPage />);
+    const cost = screen.getByRole('textbox', { name: 'Custo da impressora' });
+    const life = screen.getByRole('textbox', { name: 'Vida útil' });
+    await user.clear(cost);
+    await user.type(cost, 'abc');
+    await user.clear(life);
+    await user.type(life, '0');
+    await user.click(screen.getByRole('button', { name: 'Salvar parâmetros' }));
+
+    expect(document.activeElement).toBe(cost);
+    expect(cost.getAttribute('aria-invalid')).toBe('true');
+    const error = document.getElementById(cost.getAttribute('aria-describedby')!.split(' ').at(-1)!);
+    expect(error?.textContent).toBe('Informe um número válido.');
+    expect(error?.parentElement?.getAttribute('aria-live')).toBe('polite');
+    expect(life.getAttribute('aria-invalid')).toBe('true');
+    expect(appStore.getState().params.printerCost).toBe(2000);
+  });
+});
+
+describe('Peças: keyboard focus', () => {
+  it('returns focus to the page title after a piece is deleted', async () => {
+    const user = userEvent.setup();
+    appStore.setState({ params: filledParams, pieces: [piece, { ...piece, id: 'copy', name: 'Cubo' }] });
+    render(<PiecesPage />);
+    await user.click(screen.getByRole('button', { name: 'Excluir Topper de bolo' }));
+    await user.click(screen.getByRole('button', { name: 'Confirmar exclusão' }));
+
+    expect(appStore.getState().pieces.map(({ id }) => id)).toEqual(['copy']);
+    expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1, name: 'Peças' }));
+  });
+});
+
 describe('Peças: incomplete parameters', () => {
   it('shows the same notice and shortcut as the Calcular screen instead of only "Preço indisponível"', () => {
     appStore.setState({ pieces: [piece] });
