@@ -8,6 +8,7 @@ import { BottomSheet } from '../../components/ui/BottomSheet';
 import { Button } from '../../components/ui/Button';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { GlassCard } from '../../components/ui/GlassCard';
+import { PrintLink } from '../../components/report/PrintLink';
 import { Toast } from '../../components/ui/Toast';
 import { draftFromPiece, evaluatePiece } from '../../domain/calculator';
 import { formatBRL } from '../../domain/format';
@@ -47,6 +48,7 @@ export default function PiecesPage() {
     <main className={styles.page}>
       <header className={styles.header}>
         <h1>Peças</h1>
+        {pieces.length > 0 && <PrintLink />}
       </header>
       {pieces.length === 0 && (
         <GlassCard>
