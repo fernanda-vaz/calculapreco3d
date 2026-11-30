@@ -1,3 +1,4 @@
+import { FloppyDisk } from '@phosphor-icons/react';
 import { costShare, type evaluatePiece } from '../../domain/calculator';
 import { formatFeeTierRange } from '../../domain/feeTiers';
 import { formatBRL, formatPercent } from '../../domain/format';
@@ -33,7 +34,7 @@ export function PriceHero({ quote, canSave, onSave }: { quote: Quote; canSave: b
         )}
       </div>
       <Button className={styles.heroSave} disabled={!canSave} onClick={onSave} aria-label="Salvar peça">
-        <span aria-hidden="true">✓</span>
+        <FloppyDisk aria-hidden="true" />
       </Button>
     </section>
   );

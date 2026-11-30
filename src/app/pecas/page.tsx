@@ -1,5 +1,6 @@
 'use client';
 
+import { Cube } from '@phosphor-icons/react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -46,15 +47,10 @@ export default function PiecesPage() {
     <main className={styles.page}>
       <header className={styles.header}>
         <h1>Peças</h1>
-        <nav aria-label="Atalhos" className={styles.links}>
-          <Link href="/">Calcular</Link>
-          <Link href="/canais">Canais</Link>
-          <Link href="/parametros">Parâmetros</Link>
-        </nav>
       </header>
       {pieces.length === 0 && (
         <GlassCard>
-          <EmptyState icon="＋" message="Nenhuma peça salva." actionLabel="Calcular uma peça"
+          <EmptyState icon={<Cube />} message="Nenhuma peça salva." actionLabel="Calcular uma peça"
             onAction={() => router.push('/')} />
         </GlassCard>
       )}

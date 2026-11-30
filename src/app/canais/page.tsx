@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useState } from 'react';
 import { BottomSheet } from '../../components/ui/BottomSheet';
 import { Button } from '../../components/ui/Button';
@@ -57,10 +56,6 @@ export default function ChannelsPage() {
     <main className={calculatorStyles.page}>
       <header className={calculatorStyles.header}>
         <h1>Canais</h1>
-        <nav aria-label="Atalhos" className={calculatorStyles.links}>
-          <Link href="/">Calcular</Link>
-          <Link href="/parametros">Parâmetros</Link>
-        </nav>
         <p className={styles.help}>
           Última conferência das taxas padrão em <time dateTime={CHANNEL_FEES_REFERENCE_DATE}>{referenceDate}</time>.
         </p>

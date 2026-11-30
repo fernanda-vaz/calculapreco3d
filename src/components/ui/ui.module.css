@@ -325,3 +325,8 @@
   text-align: center;
   padding: var(--space-5);
 }
+
+.emptyState > span {
+  display: grid;
+  font-size: var(--font-size-headline);
+}
