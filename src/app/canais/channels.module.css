@@ -74,7 +74,7 @@
 .notification {
   position: fixed;
   z-index: 2;
-  inset: auto var(--space-4) max(var(--space-4), env(safe-area-inset-bottom));
+  inset: auto var(--space-4) max(var(--space-4), var(--tabbar-clearance));
   width: fit-content;
   margin-inline: auto;
 }

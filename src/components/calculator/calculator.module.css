@@ -111,7 +111,8 @@
 }
 
 .heroPrice span {
-  font-size: 0.62em;
+  /* White on the coral gradient is only legible from 24px (section 2.2). */
+  font-size: max(0.62em, 24px);
 }
 
 .hero .heroSave {
@@ -138,12 +139,15 @@
   width: 100%;
   min-height: 44px;
   padding: var(--space-3);
+  border-inline-start: 2px solid transparent;
   border-radius: var(--radius-sm);
   text-align: start;
   cursor: pointer;
 }
 
+/* The accent bar marks the selected channel, so the background tone is not the only cue. */
 .channel[aria-pressed="true"] {
+  border-inline-start-color: var(--accent);
   background: var(--glass-fill-strong);
 }
 
@@ -219,7 +223,7 @@
 .notice {
   position: fixed;
   z-index: 2;
-  inset: auto var(--space-4) var(--space-4);
+  inset: auto var(--space-4) max(var(--space-4), var(--tabbar-clearance));
   width: fit-content;
   margin-inline: auto;
 }

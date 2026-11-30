@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { numericFieldError, simulateSale } from '../../domain/calculator';
 import { formatFeeTierRange } from '../../domain/feeTiers';
-import { formatBRL, formatPercent } from '../../domain/format';
+import { formatPercent, formatSignedBRL } from '../../domain/format';
 import type { Channel } from '../../domain/types';
 import { GlassCard } from '../ui/GlassCard';
 import { NumberField } from '../ui/NumberField';
@@ -47,7 +47,7 @@ export function PriceSimulation({ cost, channels, taxRate }: PriceSimulationProp
                   <dl className={styles.simulationMetrics}>
                     <div>
                       <dt>{result.isLoss ? 'Prejuízo' : 'Lucro'}</dt>
-                      <dd className={result.isLoss ? styles.loss : undefined}>{formatBRL(result.profit).replace(/^-/, '−')}</dd>
+                      <dd className={result.isLoss ? styles.loss : undefined}>{formatSignedBRL(result.profit)}</dd>
                     </div>
                     <div>
                       <dt>Margem real</dt>

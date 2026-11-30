@@ -1,5 +1,6 @@
 'use client';
 
+import { useId } from 'react';
 import { Button } from './Button';
 import { NumberField } from './NumberField';
 import { Select, type SelectOption } from './Select';
@@ -23,6 +24,7 @@ type MultiSelectProps = {
 };
 
 export function MultiSelect({ label, options, items, onItemsChange, disabled, error, customOption }: MultiSelectProps) {
+  const selectId = useId();
   // Catalog items are added once; the custom option ("Outro") can be added as many times as needed.
   const isTaken = (value: string) => value !== customOption && items.some((item) => item.value === value);
   const available = options.flatMap<SelectOption>((option) => {
@@ -45,6 +47,7 @@ export function MultiSelect({ label, options, items, onItemsChange, disabled, er
   return (
     <div>
       <Select
+        id={selectId}
         label={label}
         options={available}
         placeholder={available.length ? 'Adicionar item' : 'Todos os itens foram adicionados'}
@@ -68,7 +71,11 @@ export function MultiSelect({ label, options, items, onItemsChange, disabled, er
                     variant="secondary"
                     aria-label={`Remover ${name}`}
                     disabled={disabled}
-                    onClick={() => onItemsChange(items.filter((_, position) => position !== index))}
+                    onClick={() => {
+                      onItemsChange(items.filter((_, position) => position !== index));
+                      // The button disappears with its row; keep keyboard focus in the field.
+                      document.getElementById(selectId)?.focus();
+                    }}
                   >
                     Remover
                   </Button>

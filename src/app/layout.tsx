@@ -11,7 +11,7 @@ const geist = Geist({ subsets: ['latin'], variable: '--font-geist' });
 const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' });
 
 export const metadata: Metadata = {
-  title: 'Calcula preço 3D',
+  title: { default: 'Calcula preço 3D', template: '%s · Calcula preço 3D' },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -23,10 +23,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <span className="ambient-blob ambient-blob-cyan" />
           <span className="ambient-blob ambient-blob-magenta" />
         </div>
-        <FeedbackButton />
-        {children}
-        <FeedbackForm />
+        {/* Keyboard order: skip link, navigation, then the page. The TabBar is fixed, so its place here is not visual. */}
+        <a className="skip-link" href="#conteudo">Pular para o conteúdo</a>
         <TabBar />
+        <div id="conteudo" tabIndex={-1}>
+          <FeedbackButton />
+          {children}
+          <FeedbackForm />
+        </div>
         <StorageNotice />
       </body>
     </html>
