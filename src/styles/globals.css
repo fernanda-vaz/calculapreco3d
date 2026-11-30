@@ -1,1 +1,74 @@
 @import "tailwindcss";
+@import "./tokens.css";
+
+@theme inline {
+  --font-sans: var(--font-geist);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  min-height: 100dvh;
+  isolation: isolate;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-geist);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.ambient-background {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ambient-blob {
+  position: absolute;
+  width: clamp(18rem, 50vw, 44rem);
+  aspect-ratio: 1;
+  border-radius: var(--radius-full);
+  filter: blur(var(--bg-blob-blur));
+  opacity: var(--bg-blob-opacity);
+}
+
+.ambient-blob-purple {
+  top: -18%;
+  left: -12%;
+  background: var(--bg-blob-1);
+}
+
+.ambient-blob-cyan {
+  top: 25%;
+  right: -16%;
+  background: var(--bg-blob-2);
+}
+
+.ambient-blob-magenta {
+  bottom: -34%;
+  left: 18%;
+  background: var(--bg-blob-3);
+}
+
+.glass {
+  background: linear-gradient(var(--glass-tint), var(--glass-tint)), var(--glass-fill);
+  backdrop-filter: blur(var(--blur-md)) saturate(var(--glass-saturate));
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-glass-highlight), var(--shadow-glass);
+  border-radius: var(--radius-md);
+}
+
+@supports not (backdrop-filter: none) {
+  .glass {
+    background: var(--glass-fallback);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    background: var(--glass-reduced-transparency);
+    backdrop-filter: none;
+  }
+}
