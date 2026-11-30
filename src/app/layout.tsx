@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import '../styles/globals.css';
 
 export const metadata: Metadata = {
-  title: 'Calculadora de preço para peças 3D',
+  title: 'Calcula preço 3D',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
