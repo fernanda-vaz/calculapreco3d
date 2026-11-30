@@ -79,13 +79,6 @@ export function Calculator({ initialPiece }: { initialPiece?: Piece } = {}) {
     <main className={styles.page}>
       <header className={styles.header}>
         <h1>Calcula preço 3D</h1>
-        <nav aria-label="Atalhos" className={styles.links}>
-          <Link href="/pecas">Peças</Link>
-          {initialPiece && <Link href="/">Nova peça</Link>}
-          <Link href="/canais">Canais</Link>
-          <Link href="/parametros">Parâmetros</Link>
-          <Link href="/styleguide">Guia de estilos</Link>
-        </nav>
       </header>
 
       {result.status === 'missing-params' && (

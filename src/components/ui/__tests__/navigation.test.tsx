@@ -22,8 +22,10 @@ describe('TabBar', () => {
 
     expect(html).toContain('<nav aria-label="Navegação principal"');
     expect(html.match(/aria-current="page"/g)).toHaveLength(1);
-    expect(html).toMatch(new RegExp(`<a[^>]*aria-current="page"[^>]*href="${href}"[^>]*>${label}</a>`));
+    expect(html).toMatch(new RegExp(`<a[^>]*aria-current="page"[^>]*href="${href}"[^>]*>(?:(?!</a>).)*${label}</a>`));
     expect(html.match(/<a /g)).toHaveLength(4);
+    expect(html.match(/<svg /g)).toHaveLength(4);
+    expect(html.match(/aria-hidden="true"><svg /g)).toHaveLength(4);
   });
 
   it('keeps every tab inactive for an unrelated path with a similar prefix', () => {
