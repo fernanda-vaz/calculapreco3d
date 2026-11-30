@@ -18,14 +18,12 @@
   font-weight: 600;
 }
 
-.links,
 .heroMeta {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
 }
 
-.links a,
 .warning a {
   display: inline-flex;
   align-items: center;
@@ -65,7 +63,6 @@
 }
 
 .name input:focus-visible,
-.links a:focus-visible,
 .warning a:focus-visible,
 .channel:focus-visible {
   outline: 2px solid var(--accent);
@@ -111,6 +108,7 @@
   inset-block-end: calc(-1 * var(--space-3));
   width: 44px;
   padding: 0;
+  font-size: var(--font-size-title);
 }
 
 .channels {

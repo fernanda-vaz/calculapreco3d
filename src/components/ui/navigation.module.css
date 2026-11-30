@@ -62,10 +62,12 @@
 .tabLink {
   position: relative;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: var(--space-1);
   min-height: 44px;
+  padding-block: var(--space-1);
   border-radius: var(--radius-full);
   color: var(--text-secondary);
   font-size: var(--font-size-caption);
@@ -78,7 +80,22 @@
   font-weight: 600;
 }
 
-.tabLink[aria-current="page"]::after {
+.tabIcon {
+  display: grid;
+  place-items: center;
+  width: var(--space-6);
+  height: var(--space-6);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-title);
+  transition: background-color var(--motion-fast) var(--motion-ease), color var(--motion-fast) var(--motion-ease);
+}
+
+.tabLink[aria-current="page"] .tabIcon {
+  background: var(--text-primary);
+  color: var(--bg-base);
+}
+
+.tabLink[aria-current="page"]:not(:has(.tabIcon))::after {
   position: absolute;
   inset-block-end: var(--space-1);
   content: '';
