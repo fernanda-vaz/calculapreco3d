@@ -53,14 +53,22 @@ describe('buildPriceReport', () => {
     expect(entry.result.quotes).toHaveLength(DEFAULT_CHANNELS.length);
   });
 
-  it('prices each piece with its own tax rate and falls back to the first channel', () => {
-    const taxed = { ...topper, taxRate: 0.06, preferredChannelId: 'canal-removido' };
-    const report = buildPriceReport({ params, channels: DEFAULT_CHANNELS, pieces: [taxed] });
-    expect(report.pieces[0].result).toEqual(
-      evaluatePiece(draftFromPiece(taxed), { ...params, defaultTaxRate: 0.06 }, PRINTERS, DEFAULT_CHANNELS),
-    );
-    expect(report.pieces[0].featured?.channel.id).toBe(DEFAULT_CHANNELS[0].id);
-    expect(report.taxNotConsidered).toBe(false);
+  it('prices every piece with the current tax of the parameters, not the one recorded in the piece', () => {
+    const saved = { ...topper, taxRate: 0.06, preferredChannelId: 'canal-removido' };
+    const untaxed = buildPriceReport({ params, channels: DEFAULT_CHANNELS, pieces: [saved] });
+    expect(untaxed.pieces[0].result).toEqual(evaluatePiece(draftFromPiece(topper), params, PRINTERS, DEFAULT_CHANNELS));
+    expect(untaxed.pieces[0].featured?.channel.id).toBe(DEFAULT_CHANNELS[0].id);
+    expect(untaxed.taxNotConsidered).toBe(true);
+
+    const taxedParams = { ...params, defaultTaxRate: 0.06 };
+    const taxed = buildPriceReport({ params: taxedParams, channels: DEFAULT_CHANNELS, pieces: [topper] });
+    const [entry] = taxed.pieces;
+    if (entry.result.status !== 'ready' || entry.featured?.indicated.status !== 'available') throw new Error('expected a quote');
+    expect(entry.result.piece.taxRate).toBe(0.06);
+    // Section 4.3 with C = 15.85, F = 6.85, c = 12%, t = 6%, m = 30%: (15.85 + 6.85) / 0.52 = 43.65.
+    expect(entry.featured.indicated.exactPrice).toBeCloseTo((entry.result.cost.totalCost + 6.85) / 0.52, 6);
+    expect(entry.featured.indicated.price).toBe(43.9);
+    expect(taxed.taxNotConsidered).toBe(false);
   });
 
   it('lists extra materials with their names and line totals, matching the extras cost', () => {
@@ -109,12 +117,14 @@ describe('buildPriceReport', () => {
       .toMatchObject({ printerName: 'Outra', printerPowerW: 350, tariff: undefined });
   });
 
-  it('warns about the tax (RN-14) from the printed pieces, or from the parameters when there is none', () => {
+  it('warns about the tax (RN-14) while the tax of the parameters is 0%, whatever the pieces recorded', () => {
     const source = { params, channels: DEFAULT_CHANNELS, pieces: [topper, { ...cube, taxRate: 0.06 }] };
     expect(buildPriceReport(source).taxNotConsidered).toBe(true);
-    expect(buildPriceReport(source, 'cube').taxNotConsidered).toBe(false);
+    expect(buildPriceReport(source, 'cube').taxNotConsidered).toBe(true);
     expect(buildPriceReport({ ...source, pieces: [] }).taxNotConsidered).toBe(true);
-    expect(buildPriceReport({ ...source, params: { ...params, defaultTaxRate: 0.06 }, pieces: [] }).taxNotConsidered).toBe(false);
+    const taxed = { ...source, params: { ...params, defaultTaxRate: 0.06 } };
+    expect(buildPriceReport(taxed).taxNotConsidered).toBe(false);
+    expect(buildPriceReport({ ...taxed, pieces: [] }).taxNotConsidered).toBe(false);
   });
 });
 
@@ -133,6 +143,12 @@ describe('isSavedPieceCurrent', () => {
     expect(isSavedPieceCurrent(topper, { ...fields, preferredChannelId: 'shopee' })).toBe(false);
     expect(isSavedPieceCurrent(topper, { ...fields, filamentPricePerKg: 99 })).toBe(false);
     expect(isSavedPieceCurrent(topper, { ...fields, extras: [{ extraId: 'lixa', quantity: 1, unitCost: 1 }] })).toBe(false);
+  });
+
+  it('ignores the tax, which screen and report both read from the parameters', () => {
+    const withAnotherTax = { ...fields, taxRate: 0.06 };
+    expect(isSavedPieceCurrent(topper, withAnotherTax)).toBe(true);
+    expect(isSavedPieceCurrent({ ...topper, taxRate: 0.06 }, fields)).toBe(true);
   });
 
   it('compares each extra material', () => {

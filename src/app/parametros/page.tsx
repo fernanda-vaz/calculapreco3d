@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { ENERGY_TARIFFS } from '../../domain/energyTariffs';
 import { formatNumericInput, parseParameterNumber } from '../../domain/fieldValues';
+import { formatIsoMonth } from '../../domain/format';
 import { energyDefaultsForState, findPrinter } from '../../domain/parameterCatalog';
 import { PRINTERS } from '../../domain/printers';
 import { paramsSchema } from '../../store/schema';
@@ -12,6 +13,7 @@ import { Button } from '../../components/ui/Button';
 import { GlassCard } from '../../components/ui/GlassCard';
 import { PrintLink } from '../../components/report/PrintLink';
 import { NumberField } from '../../components/ui/NumberField';
+import { Pill } from '../../components/ui/Pill';
 import { Select, type SelectOption } from '../../components/ui/Select';
 import styles from '../../components/calculator/calculator.module.css';
 import { BackupControls } from './BackupControls';
@@ -61,6 +63,12 @@ export default function ParamsPage() {
   const energy = useCatalogPrice ? energyDefaultsForState(currentUf) : params;
   const editableFields = fields.filter(({ key }) => key !== 'customPowerW' || printerId === 'outra');
   const energyEdited = edits.energyPricePerKwh !== undefined || energy.energyPriceEdited;
+  // The catalog note only describes a value that still comes from the catalog.
+  const energyHint = !tariff
+    ? 'Escolha um estado para usar a média do catálogo ou informe o valor por kWh da sua conta.'
+    : energyEdited
+      ? `Valor alterado por você. Não é mais a média de ${tariff.name} do catálogo.`
+      : `Média do estado sem impostos (ANEEL, ${formatIsoMonth(tariff.referenceDate)}). Confira o valor por kWh na sua conta.`;
 
   function clearDraft() {
     setPrinter(undefined);
@@ -142,7 +150,7 @@ export default function ParamsPage() {
             <div key={key}>
               <NumberField label={label} unit={unit} placeholder={example}
                 required={key === 'customPowerW'}
-                hint={key === 'energyPricePerKwh' ? 'Média do estado sem impostos (ANEEL, nov/2026). Confira o valor por kWh na sua conta.' : undefined}
+                hint={key === 'energyPricePerKwh' ? energyHint : undefined}
                 value={edits[key] ?? formatNumericInput(key === 'energyPricePerKwh' ? energy.energyPricePerKwh : params[key], unit === '%')}
                 error={errors[key]}
                 onChange={(event) => {
@@ -153,6 +161,7 @@ export default function ParamsPage() {
               />
               {key === 'energyPricePerKwh' && tariff && (
                 <div className={parameterStyles.actions}>
+                  {energyEdited && <Pill tone="warning">Tarifa alterada</Pill>}
                   <a className={parameterStyles.hint} href={tariff.sourceUrl}>Fonte da tarifa</a>
                   <Button variant="secondary" disabled={!energyEdited} onClick={restoreCatalogPrice}>
                     Restaurar tarifa do catálogo

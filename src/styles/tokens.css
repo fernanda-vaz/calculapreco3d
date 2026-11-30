@@ -52,6 +52,11 @@
   --space-7: 48px;
 
   --sidebar-width: 96px;
+  /* Width of the page column. --page-width is what the layout uses; a page may widen it. */
+  --content-width: 42rem;
+  --content-width-report: 56rem;
+  --content-width-wide: 72rem;
+  --page-width: var(--content-width);
 
   --motion-fast: 120ms;
   --motion-base: 200ms;

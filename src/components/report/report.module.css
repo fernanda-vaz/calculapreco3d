@@ -1,7 +1,12 @@
+/* The feedback button and form in the layout follow the same column as the report. */
+:global(body):has(.page) {
+  --page-width: var(--content-width-report);
+}
+
 .page {
   display: grid;
   gap: var(--space-4);
-  width: min(100%, 56rem);
+  width: min(100%, var(--page-width));
   margin-inline: auto;
   padding: var(--space-5) var(--space-4) var(--space-7);
 }
