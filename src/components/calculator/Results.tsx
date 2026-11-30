@@ -1,6 +1,6 @@
 import { costShare, type evaluatePiece } from '../../domain/calculator';
+import { formatFeeTierRange } from '../../domain/feeTiers';
 import { formatBRL, formatPercent } from '../../domain/format';
-import type { FeeTier } from '../../domain/types';
 import { Button } from '../ui/Button';
 import { GlassCard } from '../ui/GlassCard';
 import { Pill } from '../ui/Pill';
@@ -8,13 +8,6 @@ import styles from './calculator.module.css';
 
 type Calculation = Extract<ReturnType<typeof evaluatePiece>, { status: 'ready' }>;
 type Quote = Calculation['quotes'][number];
-
-function tierLabel(tier: FeeTier) {
-  if (tier.minPrice === 0 && tier.maxPrice === null) return 'Sem faixa de preço';
-  if (tier.maxPrice === null) return `A partir de ${formatBRL(tier.minPrice)}`;
-  if (tier.minPrice === 0) return `Até ${formatBRL(tier.maxPrice)}`;
-  return `${formatBRL(tier.minPrice)} a ${formatBRL(tier.maxPrice)}`;
-}
 
 export function PriceHero({ quote, canSave, onSave }: { quote: Quote; canSave: boolean; onSave: () => void }) {
   const { minimum, indicated, channel } = quote;
@@ -54,7 +47,7 @@ export function ChannelCard({ quote, selected, onSelect }: { quote: Quote; selec
     <button type="button" className={styles.channel} aria-pressed={selected} onClick={onSelect}>
       <span className={styles.channelHeading}>
         <strong>{channel.name}</strong>
-        {tier && <Pill>{tierLabel(tier)}</Pill>}
+        {tier && <Pill>{formatFeeTierRange(tier)}</Pill>}
         {indicated.status === 'available' && indicated.adjustedToFloor && (
           <Pill tone="warning">Ajustado para {formatBRL(indicated.tier.minPrice)}</Pill>
         )}

@@ -116,7 +116,7 @@ export default function ParamsPage() {
     <main className={styles.page}>
       <header className={styles.header}>
         <h1>Parâmetros</h1>
-        <nav aria-label="Atalhos" className={styles.links}><Link href="/">Calcular</Link></nav>
+        <nav aria-label="Atalhos" className={styles.links}><Link href="/">Calcular</Link><Link href="/canais">Canais</Link></nav>
       </header>
       <GlassCard title="Parâmetros de impressão">
         <form onSubmit={save}>
