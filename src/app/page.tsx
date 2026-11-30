@@ -1,7 +1,7 @@
 export default function HomePage() {
   return (
     <main>
-      <h1>Calculadora de preço para peças 3D</h1>
+      <h1>Calcula preço 3D</h1>
     </main>
   );
 }
