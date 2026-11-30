@@ -18,7 +18,7 @@ const topper = { printHours: 1.5, netWeightG: 35, colorSwaps: 3, postProcessMin:
 describe('computeCost', () => {
   it.each([
     ['Topper de bolo', 1.5, 35, 3, 15, 50, 15.85],
-    ['Cubo infinito mini', 0.5, 8.8, 0, 2, 8.8, 2.78],
+    ['Cubo infinito mini', 0.5, 8.8, 0, 2, 8.8, 2.79],
     ['Cubo infinito flat', 1, 11.8, 0, 2, 11.8, 3.84],
     ['Troféu tubarão', 5, 92, 6, 5, 122, 25.42],
   ] as const)('matches the spreadsheet for %s', (

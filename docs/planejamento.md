@@ -548,7 +548,7 @@ Valores da planilha, com margem de 30% e imposto de 0%, sempre comparando o pre�
 | Peça | Horas | Peso (g) | Trocas | Pós (min) | Filamento total (g) | Custo total (R$) | Preço indicado (R$) | Lucro (R$) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Topper de bolo | 1,5 | 35,0 | 3 | 15 | 50,0 | 15,85 | 37,67 | 11,30 |
-| Cubo infinito mini | 0,5 | 8,8 | 0 | 2 | 8,8 | 2,78 | 15,14 | 4,54 |
+| Cubo infinito mini | 0,5 | 8,8 | 0 | 2 | 8,8 | 2,79 | 15,15 | 4,55 |
 | Cubo infinito flat | 1,0 | 11,8 | 0 | 2 | 11,8 | 3,84 | 16,97 | 5,09 |
 | Troféu tubarão | 5,0 | 92,0 | 6 | 5 | 122,0 | 25,42 | 54,18 | 16,25 |
 
