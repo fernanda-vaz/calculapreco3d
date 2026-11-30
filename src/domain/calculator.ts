@@ -1,9 +1,9 @@
 import { computeCost } from './cost';
 import { parseDecimal } from './format';
-import { parseMarginPercent } from './fieldValues';
+import { formatNumericInput, parseMarginPercent } from './fieldValues';
 import { priceForChannel } from './pricing';
 import { resolveParams } from './resolveParams';
-import type { Channel, Params, PieceExtra, Printer } from './types';
+import type { Channel, Params, Piece, PieceExtra, Printer } from './types';
 
 export type PieceDraft = {
   printHours: string;
@@ -14,6 +14,23 @@ export type PieceDraft = {
   margin: string;
   extras: readonly { value: string; quantity: string; unitCost: string; customName?: string }[];
 };
+
+export function draftFromPiece(piece: Piece): PieceDraft {
+  return {
+    printHours: formatNumericInput(piece.printHours),
+    netWeightG: formatNumericInput(piece.netWeightG),
+    colorSwaps: piece.colorSwaps,
+    postProcessMin: formatNumericInput(piece.postProcessMin),
+    filamentPricePerKg: formatNumericInput(piece.filamentPricePerKg ?? null),
+    margin: formatNumericInput(piece.margin, true),
+    extras: piece.extras.map(({ extraId, quantity, unitCost, customName }) => ({
+      value: extraId,
+      quantity: formatNumericInput(quantity),
+      unitCost: formatNumericInput(unitCost),
+      customName,
+    })),
+  };
+}
 
 export function evaluatePiece(draft: PieceDraft, params: Params, printers: readonly Printer[], channels: readonly Channel[]) {
   const resolved = resolveParams(params, printers);
