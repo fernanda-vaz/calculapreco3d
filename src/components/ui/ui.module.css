@@ -330,3 +330,9 @@
   display: grid;
   font-size: var(--font-size-headline);
 }
+
+@media print {
+  .storageNotice {
+    display: none;
+  }
+}
