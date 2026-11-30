@@ -87,6 +87,8 @@ describe('keyboard interaction', () => {
     screen.getByRole('button', { name: 'Remover Ímã' }).focus();
     await user.keyboard('{Enter}');
     expect(screen.queryByLabelText('Quantidade de Ímã')).toBeNull();
+    // The removed row took its button along; focus stays in the field.
+    expect(document.activeElement).toBe(screen.getByLabelText('Materiais extras'));
     expect(within(screen.getByLabelText('Materiais extras')).getByRole('option', { name: 'Ímã' })).toBeTruthy();
   });
 

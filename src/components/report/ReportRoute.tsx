@@ -14,7 +14,12 @@ function serverHasHydrated() {
 }
 
 export function ReportLoading() {
-  return <main className={styles.page}><p role="status">Carregando relatório…</p></main>;
+  return (
+    <main className={styles.page}>
+      <h1 className="sr-only">Relatório de preços</h1>
+      <p role="status">Carregando relatório…</p>
+    </main>
+  );
 }
 
 export function ReportRoute() {
@@ -52,7 +57,7 @@ export function ReportRoute() {
         </Button>
       </div>
       {report.pieceNotFound
-        ? <p role="status">A peça não foi encontrada neste navegador.</p>
+        ? <><h1 className="sr-only">Relatório de preços</h1><p role="status">A peça não foi encontrada neste navegador.</p></>
         : <PrintReport report={report} issuedAt={issuedAt} />}
     </main>
   );

@@ -178,6 +178,19 @@ describe('FeedbackForm', () => {
     expect(emailField().getAttribute('aria-invalid')).toBe('true');
   });
 
+  it('moves focus to the first invalid field after a refused submit', () => {
+    render(<FeedbackForm />);
+    fireEvent.change(emailField(), { target: { value: 'ana@' } });
+    submit();
+    expect(document.activeElement).toBe(messageField());
+    expect(messageField().getAttribute('aria-describedby')).toContain('-error');
+
+    fireEvent.change(messageField(), { target: { value: MESSAGE } });
+    submit();
+    expect(document.activeElement).toBe(emailField());
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('does not send when the trap is filled', async () => {
     const { container } = render(<FeedbackForm />);
     fireEvent.change(messageField(), { target: { value: MESSAGE } });

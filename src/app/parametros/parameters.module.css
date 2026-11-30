@@ -19,8 +19,16 @@
 
 .hint a,
 a.hint {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--accent);
   text-decoration: underline;
+  text-underline-offset: var(--space-1);
+}
+
+.actions {
+  align-items: center;
 }
 
 .hint a:focus-visible,
