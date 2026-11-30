@@ -18,6 +18,8 @@ type AppState = SavedState & {
   updateParams: (changes: Partial<Params>) => void;
   setChannels: (channels: Channel[]) => void;
   setPieces: (pieces: Piece[]) => void;
+  savePiece: (piece: Piece) => void;
+  deletePiece: (id: string) => void;
   replaceSavedState: (state: SavedState) => void;
   dismissStorageWarning: () => void;
 };
@@ -85,6 +87,12 @@ export function createAppStore(getStorage: () => BrowserStorage | undefined = br
       updateParams: (changes) => set(({ params }) => ({ params: { ...params, ...changes } })),
       setChannels: (channels) => set({ channels }),
       setPieces: (pieces) => set({ pieces }),
+      savePiece: (piece) => set(({ pieces }) => ({
+        pieces: pieces.some(({ id }) => id === piece.id)
+          ? pieces.map((current) => current.id === piece.id ? piece : current)
+          : [piece, ...pieces],
+      })),
+      deletePiece: (id) => set(({ pieces }) => ({ pieces: pieces.filter((piece) => piece.id !== id) })),
       replaceSavedState: ({ params, channels, pieces }) => set({ params, channels, pieces, storageWarning: null }),
       dismissStorageWarning: () => set({ storageWarning: null }),
     }),

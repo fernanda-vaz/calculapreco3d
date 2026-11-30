@@ -2,10 +2,11 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { evaluatePiece, numericFieldError, type PieceDraft } from '../../domain/calculator';
+import { draftFromPiece, evaluatePiece, numericFieldError, type PieceDraft } from '../../domain/calculator';
 import { EXTRAS } from '../../domain/extras';
 import { DEFAULT_MARGIN_PERCENT } from '../../domain/fieldValues';
 import { PRINTERS } from '../../domain/printers';
+import type { Piece } from '../../domain/types';
 import { pieceSchema } from '../../store/schema';
 import { appStore, useAppStore } from '../../store/useAppStore';
 import { GlassCard } from '../ui/GlassCard';
@@ -39,15 +40,17 @@ const emptyDraft: PieceDraft = {
   extras: [],
 };
 
-export function Calculator() {
+export function Calculator({ initialPiece }: { initialPiece?: Piece } = {}) {
   const params = useAppStore((state) => state.params);
   const channels = useAppStore((state) => state.channels);
-  const [draft, setDraft] = useState(emptyDraft);
-  const [name, setName] = useState('');
-  const [channelId, setChannelId] = useState<string>();
+  const [draft, setDraft] = useState(() => initialPiece ? draftFromPiece(initialPiece) : emptyDraft);
+  const [name, setName] = useState(initialPiece?.name ?? '');
+  const [channelId, setChannelId] = useState(initialPiece?.preferredChannelId);
+  const [savedId, setSavedId] = useState(initialPiece?.id);
   const [notice, setNotice] = useState(false);
 
-  const result = evaluatePiece(draft, params, PRINTERS, channels);
+  const taxRate = initialPiece?.taxRate ?? params.defaultTaxRate;
+  const result = evaluatePiece(draft, { ...params, defaultTaxRate: taxRate }, PRINTERS, channels);
   const quote = result.status === 'ready'
     ? result.quotes.find(({ channel }) => channel.id === channelId) ?? result.quotes[0]
     : undefined;
@@ -61,14 +64,14 @@ export function Calculator() {
     const saved = pieceSchema.safeParse({
       ...result.piece,
       name,
-      id: crypto.randomUUID(),
+      id: savedId ?? crypto.randomUUID(),
       updatedAt: new Date().toISOString(),
       preferredChannelId: quote.channel.id,
     });
     if (!saved.success) return;
 
-    const store = appStore.getState();
-    store.setPieces([saved.data, ...store.pieces]);
+    appStore.getState().savePiece(saved.data);
+    setSavedId(saved.data.id);
     setNotice(true);
   }
 
@@ -77,6 +80,8 @@ export function Calculator() {
       <header className={styles.header}>
         <h1>Calcula preço 3D</h1>
         <nav aria-label="Atalhos" className={styles.links}>
+          <Link href="/pecas">Peças</Link>
+          {initialPiece && <Link href="/">Nova peça</Link>}
           <Link href="/canais">Canais</Link>
           <Link href="/parametros">Parâmetros</Link>
           <Link href="/styleguide">Guia de estilos</Link>
@@ -113,7 +118,7 @@ export function Calculator() {
           error={result.status === 'invalid-extras' ? 'Informe nome, quantidade e custo dos materiais adicionados.' : undefined} />
       </GlassCard>
 
-      {params.defaultTaxRate === 0 && (
+      {taxRate === 0 && (
         <p className={styles.warning}>Imposto sobre a venda não considerado neste cálculo</p>
       )}
 
