@@ -6,6 +6,18 @@
   padding: var(--space-5) var(--space-4) var(--space-7);
 }
 
+.fields,
+.results {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.results:empty {
+  display: none;
+}
+
 .header {
   display: grid;
   gap: var(--space-2);
@@ -248,4 +260,23 @@
 
 .loss {
   color: var(--negative);
+}
+
+@media screen and (min-width: 1024px) {
+  .split {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: start;
+    column-gap: var(--space-5);
+    width: min(100%, 72rem);
+  }
+
+  .split > .header,
+  .split > .warning {
+    grid-column: 1 / -1;
+  }
+
+  .split > .results {
+    position: sticky;
+    inset-block-start: var(--space-5);
+  }
 }

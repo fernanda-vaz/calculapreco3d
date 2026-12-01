@@ -83,7 +83,7 @@ export function Calculator({ initialPiece }: { initialPiece?: Piece } = {}) {
   }
 
   return (
-    <main className={styles.page}>
+    <main className={`${styles.page} ${styles.split}`}>
       <header className={styles.header}>
         <h1>Calcula preço 3D</h1>
       </header>
@@ -94,57 +94,61 @@ export function Calculator({ initialPiece }: { initialPiece?: Piece } = {}) {
         </div>
       )}
 
-      <GlassCard title="Dados da peça">
-        <label className={styles.name}>
-          Nome da peça
-          <input value={name} onChange={(event) => setName(event.currentTarget.value)} placeholder="Topper de bolo" />
-        </label>
-        <NumberField label="Tempo de impressão" unit="h" value={draft.printHours}
-          error={numericFieldError(draft.printHours, 'positive')} onChange={(event) => update('printHours', event.currentTarget.value)} />
-        <NumberField label="Peso líquido" unit="g" value={draft.netWeightG}
-          error={numericFieldError(draft.netWeightG, 'positive')} onChange={(event) => update('netWeightG', event.currentTarget.value)} />
-        <Stepper label="Trocas de cor" value={draft.colorSwaps} onValueChange={(value) => update('colorSwaps', value)} />
-        <NumberField label="Pós-processamento" unit="min" value={draft.postProcessMin}
-          error={numericFieldError(draft.postProcessMin, 'nonnegative')} onChange={(event) => update('postProcessMin', event.currentTarget.value)} />
-        <NumberField label="Filamento da peça" unit="R$/kg" hint="Opcional. Quando vazio, usa o valor dos parâmetros."
-          value={draft.filamentPricePerKg} error={numericFieldError(draft.filamentPricePerKg, 'nonnegative')}
-          onChange={(event) => update('filamentPricePerKg', event.currentTarget.value)} />
-        <MarginField value={draft.margin} onValueChange={(value) => update('margin', value)} />
-      </GlassCard>
+      <div className={styles.fields}>
+        <GlassCard title="Dados da peça">
+          <label className={styles.name}>
+            Nome da peça
+            <input value={name} onChange={(event) => setName(event.currentTarget.value)} placeholder="Topper de bolo" />
+          </label>
+          <NumberField label="Tempo de impressão" unit="h" value={draft.printHours}
+            error={numericFieldError(draft.printHours, 'positive')} onChange={(event) => update('printHours', event.currentTarget.value)} />
+          <NumberField label="Peso líquido" unit="g" value={draft.netWeightG}
+            error={numericFieldError(draft.netWeightG, 'positive')} onChange={(event) => update('netWeightG', event.currentTarget.value)} />
+          <Stepper label="Trocas de cor" value={draft.colorSwaps} onValueChange={(value) => update('colorSwaps', value)} />
+          <NumberField label="Pós-processamento" unit="min" value={draft.postProcessMin}
+            error={numericFieldError(draft.postProcessMin, 'nonnegative')} onChange={(event) => update('postProcessMin', event.currentTarget.value)} />
+          <NumberField label="Filamento da peça" unit="R$/kg" hint="Opcional. Quando vazio, usa o valor dos parâmetros."
+            value={draft.filamentPricePerKg} error={numericFieldError(draft.filamentPricePerKg, 'nonnegative')}
+            onChange={(event) => update('filamentPricePerKg', event.currentTarget.value)} />
+          <MarginField value={draft.margin} onValueChange={(value) => update('margin', value)} />
+        </GlassCard>
 
-      <GlassCard title="Materiais extras">
-        <MultiSelect label="Material" options={extraOptions} items={draft.extras} customOption="outro"
-          onItemsChange={(items) => update('extras', items)}
-          error={result.status === 'invalid-extras' ? 'Informe nome, quantidade e custo dos materiais adicionados.' : undefined} />
-      </GlassCard>
+        <GlassCard title="Materiais extras">
+          <MultiSelect label="Material" options={extraOptions} items={draft.extras} customOption="outro"
+            onItemsChange={(items) => update('extras', items)}
+            error={result.status === 'invalid-extras' ? 'Informe nome, quantidade e custo dos materiais adicionados.' : undefined} />
+        </GlassCard>
+      </div>
 
-      {taxRate === 0 && (
-        <p className={styles.warning}>Imposto sobre a venda não considerado neste cálculo</p>
-      )}
+      <div className={styles.results}>
+        {taxRate === 0 && (
+          <p className={styles.warning}>Imposto sobre a venda não considerado neste cálculo</p>
+        )}
 
-      {result.status === 'missing-piece' && <p className={styles.detail}>Informe o tempo e o peso da peça para ver os preços.</p>}
-      {result.status === 'ready' && (
-        <>
-          {quote && <PriceHero quote={quote} canSave={Boolean(name.trim()) && Number.isFinite(result.piece.margin)} onSave={savePiece} />}
-          {quote && !name.trim() && <p className={styles.detail}>Dê um nome à peça para salvá-la.</p>}
-          <GlassCard title="Preços por canal">
-            {result.quotes.length === 0 ? <p>Nenhum canal de venda ativo.</p> : (
-              <ul className={styles.channels}>
-                {result.quotes.map((item) => (
-                  <li key={item.channel.id}>
-                    <ChannelCard quote={item} selected={item.channel.id === quote?.channel.id}
-                      onSelect={() => setChannelId(item.channel.id)} />
-                  </li>
-                ))}
-              </ul>
-            )}
-          </GlassCard>
-          <PriceSimulation cost={result.cost.totalCost} channels={channels} taxRate={taxRate} />
-          <CostBreakdownBar cost={result.cost} />
-          <PrintLink label="Imprimir esta peça" pieceId={savedId} disabled={!canPrint}
-            hint={canPrint ? undefined : 'Salve a peça para imprimir: o relatório usa os dados salvos.'} />
-        </>
-      )}
+        {result.status === 'missing-piece' && <p className={styles.detail}>Informe o tempo e o peso da peça para ver os preços.</p>}
+        {result.status === 'ready' && (
+          <>
+            {quote && <PriceHero quote={quote} canSave={Boolean(name.trim()) && Number.isFinite(result.piece.margin)} onSave={savePiece} />}
+            {quote && !name.trim() && <p className={styles.detail}>Dê um nome à peça para salvá-la.</p>}
+            <GlassCard title="Preços por canal">
+              {result.quotes.length === 0 ? <p>Nenhum canal de venda ativo.</p> : (
+                <ul className={styles.channels}>
+                  {result.quotes.map((item) => (
+                    <li key={item.channel.id}>
+                      <ChannelCard quote={item} selected={item.channel.id === quote?.channel.id}
+                        onSelect={() => setChannelId(item.channel.id)} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </GlassCard>
+            <PriceSimulation cost={result.cost.totalCost} channels={channels} taxRate={taxRate} />
+            <CostBreakdownBar cost={result.cost} />
+            <PrintLink label="Imprimir esta peça" pieceId={savedId} disabled={!canPrint}
+              hint={canPrint ? undefined : 'Salve a peça para imprimir: o relatório usa os dados salvos.'} />
+          </>
+        )}
+      </div>
 
       {notice && <div className={styles.notice}><Toast message="Peça salva." onDismiss={() => setNotice(false)} /></div>}
     </main>
