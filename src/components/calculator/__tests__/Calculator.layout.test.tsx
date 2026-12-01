@@ -1,8 +1,11 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { draftFromPiece, evaluatePiece } from '../../../domain/calculator';
+import { formatBRL } from '../../../domain/format';
 import { PRINTERS } from '../../../domain/printers';
+import type { Piece } from '../../../domain/types';
 import { appStore } from '../../../store/useAppStore';
 import { Calculator } from '../Calculator';
 import styles from '../calculator.module.css';
@@ -54,5 +57,40 @@ describe('Calculator layout', () => {
     expect(results!.contains(screen.getByText('Imposto sobre a venda não considerado neste cálculo'))).toBe(true);
     expect(main.contains(screen.getByRole('heading', { level: 1 }))).toBe(true);
     expect(fields!.contains(screen.getByRole('heading', { level: 1 }))).toBe(false);
+  });
+});
+
+describe('Calculator tax (RN-14)', () => {
+  const taxNotice = 'Imposto sobre a venda não considerado neste cálculo';
+  const saved: Piece = {
+    id: 'topper', name: 'Topper de bolo', printHours: 1.5, netWeightG: 35, colorSwaps: 3, postProcessMin: 15,
+    margin: 0.3, taxRate: 0.06, preferredChannelId: 'mercado-livre-classico', updatedAt: '2026-11-30T12:00:00.000Z', extras: [],
+  };
+
+  function indicatedPrice() {
+    const { params, channels } = appStore.getState();
+    const result = evaluatePiece(draftFromPiece(saved), params, PRINTERS, channels);
+    const quote = result.status === 'ready' ? result.quotes[0].indicated : undefined;
+    if (quote?.status !== 'available') throw new Error('expected a quote');
+    return formatBRL(quote.price);
+  }
+
+  it('prices a saved piece with the current tax of the parameters and keeps it printable', () => {
+    appStore.setState({ pieces: [saved] });
+    render(<Calculator initialPiece={saved} />);
+    const row = () => within(screen.getByRole('button', { name: /Mercado Livre Clássico/ }));
+
+    // The piece recorded 6%, but the parameters say 0%.
+    const untaxed = indicatedPrice();
+    expect(screen.getByText(taxNotice)).toBeDefined();
+    expect(row().getByText(untaxed)).toBeDefined();
+    expect(screen.getByRole('link', { name: 'Imprimir esta peça' })).toBeDefined();
+
+    act(() => appStore.getState().updateParams({ defaultTaxRate: 0.06 }));
+    const taxed = indicatedPrice();
+    expect(taxed).not.toBe(untaxed);
+    expect(screen.queryByText(taxNotice)).toBeNull();
+    expect(row().getByText(taxed)).toBeDefined();
+    expect(screen.getByRole('link', { name: 'Imprimir esta peça' })).toBeDefined();
   });
 });

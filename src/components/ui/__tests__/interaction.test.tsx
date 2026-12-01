@@ -87,7 +87,47 @@ describe('keyboard interaction', () => {
     screen.getByRole('button', { name: 'Remover Ímã' }).focus();
     await user.keyboard('{Enter}');
     expect(screen.queryByLabelText('Quantidade de Ímã')).toBeNull();
+    // The removed row took its button along; focus stays in the field.
+    expect(document.activeElement).toBe(screen.getByLabelText('Materiais extras'));
     expect(within(screen.getByLabelText('Materiais extras')).getByRole('option', { name: 'Ímã' })).toBeTruthy();
+  });
+
+  it('adds the custom option more than once and edits or removes each row on its own', async () => {
+    const user = userEvent.setup();
+    const options = [...extras, { value: 'outro', label: 'Outro' }];
+    let current: MultiSelectItem[] = [];
+    function Example() {
+      const [items, setItems] = useState<MultiSelectItem[]>([]);
+      current = items;
+      return <MultiSelect label="Materiais extras" options={options} items={items} onItemsChange={setItems} customOption="outro" />;
+    }
+    render(<Example />);
+    const select = screen.getByLabelText('Materiais extras');
+
+    await user.selectOptions(select, 'Outro');
+    expect(within(select).getByRole('option', { name: 'Outro' })).toBeTruthy();
+    await user.type(screen.getByLabelText('Nome do material de Outro'), 'Fita');
+    await user.selectOptions(select, 'Ímã');
+    await user.selectOptions(select, 'Outro');
+
+    await user.type(screen.getByLabelText('Nome do material de Outro 2'), 'Glitter');
+    await user.type(screen.getByLabelText('Custo unitário de Outro 2'), '0,75');
+    await user.type(screen.getByLabelText('Custo unitário de Outro 1'), '1,50');
+    expect(current).toEqual([
+      { value: 'outro', quantity: '1', unitCost: '1,50', customName: 'Fita' },
+      { value: 'magnet', quantity: '1', unitCost: '' },
+      { value: 'outro', quantity: '1', unitCost: '0,75', customName: 'Glitter' },
+    ]);
+    expect(within(select).queryByRole('option', { name: 'Ímã' })).toBeNull();
+
+    screen.getByRole('button', { name: 'Remover Outro 1' }).focus();
+    await user.keyboard('{Enter}');
+    expect(current).toEqual([
+      { value: 'magnet', quantity: '1', unitCost: '' },
+      { value: 'outro', quantity: '1', unitCost: '0,75', customName: 'Glitter' },
+    ]);
+    expect(screen.getByLabelText('Nome do material de Outro')).toHaveProperty('value', 'Glitter');
+    expect(screen.getAllByRole('listitem')).toHaveLength(2);
   });
 
   it('keeps the comma typed into NumberField', async () => {

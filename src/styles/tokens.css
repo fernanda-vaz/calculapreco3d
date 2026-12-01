@@ -27,6 +27,12 @@
   --warning: #ffc861;
   --negative: #ff7d8a;
 
+  /* Printed report (section 2.7): paper has its own colors, independent of the dark theme. */
+  --print-surface: #fff;
+  --print-text: #14182b;
+  --print-muted: #5b6178;
+  --print-rule: #d9dce8;
+
   --blur-sm: 12px;
   --blur-md: 24px;
   --blur-lg: 40px;
@@ -46,6 +52,13 @@
   --space-7: 48px;
 
   --sidebar-width: 96px;
+  /* Space the floating TabBar takes at the bottom of the screen; zero when it becomes the sidebar. */
+  --tabbar-clearance: calc(var(--space-7) + var(--space-6) + env(safe-area-inset-bottom));
+  /* Width of the page column. --page-width is what the layout uses; a page may widen it. */
+  --content-width: 42rem;
+  --content-width-report: 56rem;
+  --content-width-wide: 72rem;
+  --page-width: var(--content-width);
 
   --motion-fast: 120ms;
   --motion-base: 200ms;

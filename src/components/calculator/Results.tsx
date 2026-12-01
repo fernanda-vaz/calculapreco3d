@@ -1,7 +1,9 @@
 import { FloppyDisk } from '@phosphor-icons/react';
+import Link from 'next/link';
 import { costShare, type evaluatePiece } from '../../domain/calculator';
 import { formatFeeTierRange } from '../../domain/feeTiers';
-import { formatBRL, formatPercent } from '../../domain/format';
+import { formatBRL, formatPercent, formatSignedBRL } from '../../domain/format';
+import type { FeeTier } from '../../domain/types';
 import { Button } from '../ui/Button';
 import { GlassCard } from '../ui/GlassCard';
 import { Pill } from '../ui/Pill';
@@ -9,6 +11,15 @@ import styles from './calculator.module.css';
 
 type Calculation = Extract<ReturnType<typeof evaluatePiece>, { status: 'ready' }>;
 type Quote = Calculation['quotes'][number];
+
+/** Shown instead of prices while a required parameter is empty (section 4.1). */
+export function MissingParamsNotice() {
+  return (
+    <div className={styles.warning} role="status">
+      Preencha os parâmetros de impressão para ver os preços. <Link href="/parametros">Configurar parâmetros</Link>
+    </div>
+  );
+}
 
 export function PriceHero({ quote, canSave, onSave }: { quote: Quote; canSave: boolean; onSave: () => void }) {
   const { minimum, indicated, channel } = quote;
@@ -28,7 +39,11 @@ export function PriceHero({ quote, canSave, onSave }: { quote: Quote; canSave: b
       </div>
       <div className={styles.heroMeta}>
         <span className={styles.heroTag}>{channel.name}</span>
-        {minimum.status === 'available' && <span className={styles.heroTag}>Mínimo {formatBRL(minimum.price)}</span>}
+        {minimum.status === 'available' && (
+          <span className={styles.heroTag}>
+            Mínimo {formatBRL(minimum.price)} · preço exato {formatBRL(minimum.exactPrice)}
+          </span>
+        )}
         {indicated.status === 'available' && (
           <span className={styles.heroTag}>Margem real {formatPercent(indicated.margin)}</span>
         )}
@@ -40,6 +55,33 @@ export function PriceHero({ quote, canSave, onSave }: { quote: Quote; canSave: b
   );
 }
 
+type Price = Quote['minimum'] | Quote['indicated'];
+
+/** One price of a channel row. RN-08 and RN-13 apply to the minimum and the indicated price separately. */
+function ChannelPrice({ label, price, rowTier }: { label: string; price: Price; rowTier: FeeTier | null }) {
+  if (price.status !== 'available') {
+    return (
+      <span className={styles.channelPrice}>
+        <span>{label}</span>{' '}
+        <strong>—</strong>{' '}
+        {price.status === 'unavailable' && <span>Margem inviável neste canal</span>}
+      </span>
+    );
+  }
+
+  return (
+    <span className={styles.channelPrice}>
+      <span>{label}</span>{' '}
+      <strong>{formatBRL(price.price)}</strong>{' '}
+      <span>Preço exato {formatBRL(price.exactPrice)}</span>{' '}
+      <span>Lucro {formatSignedBRL(price.profit)}</span>{' '}
+      <span>Margem real {formatPercent(price.margin)}</span>{' '}
+      {price.tier !== rowTier && <><Pill>{formatFeeTierRange(price.tier)}</Pill>{' '}</>}
+      {price.adjustedToFloor && <Pill tone="warning">Ajustado para {formatBRL(price.tier.minPrice)}</Pill>}
+    </span>
+  );
+}
+
 export function ChannelCard({ quote, selected, onSelect }: { quote: Quote; selected: boolean; onSelect: () => void }) {
   const { minimum, indicated, channel } = quote;
   const tier = indicated.status === 'available' ? indicated.tier : minimum.status === 'available' ? minimum.tier : null;
@@ -47,18 +89,13 @@ export function ChannelCard({ quote, selected, onSelect }: { quote: Quote; selec
   return (
     <button type="button" className={styles.channel} aria-pressed={selected} onClick={onSelect}>
       <span className={styles.channelHeading}>
-        <strong>{channel.name}</strong>
+        <strong>{channel.name}</strong>{' '}
         {tier && <Pill>{formatFeeTierRange(tier)}</Pill>}
-        {indicated.status === 'available' && indicated.adjustedToFloor && (
-          <Pill tone="warning">Ajustado para {formatBRL(indicated.tier.minPrice)}</Pill>
-        )}
-      </span>
+      </span>{' '}
       <span className={styles.channelMetrics}>
-        <span>Mínimo <strong>{minimum.status === 'available' ? formatBRL(minimum.price) : '—'}</strong></span>
-        <span>Indicado <strong>{indicated.status === 'available' ? formatBRL(indicated.price) : '—'}</strong></span>
-        <span>Lucro <strong>{indicated.status === 'available' ? formatBRL(indicated.profit) : '—'}</strong></span>
+        <ChannelPrice label="Mínimo" price={minimum} rowTier={tier} />{' '}
+        <ChannelPrice label="Indicado" price={indicated} rowTier={tier} />
       </span>
-      {indicated.status === 'unavailable' && <span className={styles.detail}>Margem inviável neste canal</span>}
     </button>
   );
 }
