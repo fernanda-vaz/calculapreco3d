@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { evaluatePiece, type PieceDraft } from '../calculator';
+import { draftFromPiece, evaluatePiece, type PieceDraft } from '../calculator';
 import { DEFAULT_CHANNELS, DEFAULT_PARAMS } from '../defaults';
 import { PRINTERS } from '../printers';
 
@@ -66,5 +66,29 @@ describe('evaluatePiece', () => {
       params, PRINTERS, DEFAULT_CHANNELS,
     );
     expect(result).toMatchObject({ status: 'ready', cost: { extrasCost: 2 } });
+  });
+
+  it('accepts more than one "Outro", each with its own name, quantity and cost (RN-11)', () => {
+    const extras = [
+      { value: 'outro', customName: 'Fita de cetim', quantity: '2', unitCost: '1,5' },
+      { value: 'ima-neodimio', quantity: '2', unitCost: '1' },
+      { value: 'outro', customName: 'Glitter', quantity: '1', unitCost: '0,75' },
+    ];
+    const result = evaluatePiece({ ...topper, extras }, params, PRINTERS, DEFAULT_CHANNELS);
+    if (result.status !== 'ready') throw new Error('expected a calculation');
+    expect(result.piece.extras).toEqual([
+      { extraId: 'outro', customName: 'Fita de cetim', quantity: 2, unitCost: 1.5 },
+      { extraId: 'ima-neodimio', quantity: 2, unitCost: 1 },
+      { extraId: 'outro', customName: 'Glitter', quantity: 1, unitCost: 0.75 },
+    ]);
+    // 2 × 1.50 + 2 × 1.00 + 1 × 0.75
+    expect(result.cost.extrasCost).toBeCloseTo(5.75, 10);
+    expect(result.cost.totalCost).toBeCloseTo(result.cost.printCost + 5.75, 10);
+
+    const saved = { ...result.piece, id: 'p', name: 'Topper', updatedAt: '2026-11-30T12:00:00.000Z' };
+    expect(draftFromPiece(saved).extras).toEqual(extras);
+
+    const unnamed = [...extras.slice(0, 2), { ...extras[2], customName: ' ' }];
+    expect(evaluatePiece({ ...topper, extras: unnamed }, params, PRINTERS, DEFAULT_CHANNELS)).toEqual({ status: 'invalid-extras' });
   });
 });

@@ -77,7 +77,7 @@ export default function ChannelsPage() {
           </dl>
           {channel.note && <p className={styles.help}>{channel.note}</p>}
           <div className={styles.actions}>
-            <Button variant="secondary" aria-label={`Editar ${channel.name}`}
+            <Button variant="secondary" aria-label={`Editar taxas de ${channel.name}`}
               onClick={() => setEditing(draftFromChannel(channel))}>
               Editar taxas
             </Button>

@@ -4,7 +4,7 @@ import { TokenExamples } from './TokenExamples';
 import styles from './styleguide.module.css';
 
 export const metadata: Metadata = {
-  title: 'Guia de estilos | Calcula preço 3D',
+  title: 'Guia de estilos',
 };
 
 export default function StyleguidePage() {

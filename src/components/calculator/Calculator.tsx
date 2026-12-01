@@ -1,11 +1,11 @@
 'use client';
 
-import Link from 'next/link';
 import { useState } from 'react';
 import { draftFromPiece, evaluatePiece, numericFieldError, type PieceDraft } from '../../domain/calculator';
 import { EXTRAS } from '../../domain/extras';
 import { DEFAULT_MARGIN_PERCENT } from '../../domain/fieldValues';
 import { PRINTERS } from '../../domain/printers';
+import { isSavedPieceCurrent } from '../../domain/report';
 import type { Piece } from '../../domain/types';
 import { pieceSchema } from '../../store/schema';
 import { appStore, useAppStore } from '../../store/useAppStore';
@@ -14,9 +14,10 @@ import { MarginField } from '../ui/MarginField';
 import { MultiSelect } from '../ui/MultiSelect';
 import type { SelectOption } from '../ui/Select';
 import { NumberField } from '../ui/NumberField';
+import { PrintLink } from '../report/PrintLink';
 import { Stepper } from '../ui/Stepper';
 import { Toast } from '../ui/Toast';
-import { ChannelCard, CostBreakdownBar, PriceHero } from './Results';
+import { ChannelCard, CostBreakdownBar, MissingParamsNotice, PriceHero } from './Results';
 import { PriceSimulation } from './PriceSimulation';
 import styles from './calculator.module.css';
 
@@ -49,12 +50,17 @@ export function Calculator({ initialPiece }: { initialPiece?: Piece } = {}) {
   const [channelId, setChannelId] = useState(initialPiece?.preferredChannelId);
   const [savedId, setSavedId] = useState(initialPiece?.id);
   const [notice, setNotice] = useState(false);
+  const savedPiece = useAppStore((state) => state.pieces.find((item) => item.id === savedId));
 
-  const taxRate = initialPiece?.taxRate ?? params.defaultTaxRate;
-  const result = evaluatePiece(draft, { ...params, defaultTaxRate: taxRate }, PRINTERS, channels);
+  // Every calculation uses the current tax; a saved piece only records the tax of when it was saved.
+  const taxRate = params.defaultTaxRate;
+  const result = evaluatePiece(draft, params, PRINTERS, channels);
   const quote = result.status === 'ready'
     ? result.quotes.find(({ channel }) => channel.id === channelId) ?? result.quotes[0]
     : undefined;
+  // The report is built from the saved piece, so printing waits until it matches the screen.
+  const canPrint = result.status === 'ready' &&
+    isSavedPieceCurrent(savedPiece, { ...result.piece, name, preferredChannelId: quote?.channel.id });
 
   function update<K extends keyof PieceDraft>(field: K, value: PieceDraft[K]) {
     setDraft((current) => ({ ...current, [field]: value }));
@@ -82,11 +88,7 @@ export function Calculator({ initialPiece }: { initialPiece?: Piece } = {}) {
         <h1>Calcula preço 3D</h1>
       </header>
 
-      {result.status === 'missing-params' && (
-        <div className={styles.warning} role="status">
-          Preencha os parâmetros de impressão para ver os preços. <Link href="/parametros">Configurar parâmetros</Link>
-        </div>
-      )}
+      {result.status === 'missing-params' && <MissingParamsNotice />}
 
       <div className={styles.fields}>
         <GlassCard title="Dados da peça">
@@ -138,6 +140,8 @@ export function Calculator({ initialPiece }: { initialPiece?: Piece } = {}) {
             </GlassCard>
             <PriceSimulation cost={result.cost.totalCost} channels={channels} taxRate={taxRate} />
             <CostBreakdownBar cost={result.cost} />
+            <PrintLink label="Imprimir esta peça" pieceId={savedId} disabled={!canPrint}
+              hint={canPrint ? undefined : 'Salve a peça para imprimir: o relatório usa os dados salvos.'} />
           </>
         )}
       </div>

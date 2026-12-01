@@ -245,7 +245,8 @@
 
 .segment {
   position: relative;
-  flex: 1 1 0;
+  /* Width follows the label, so a longer option does not break mid-word on narrow screens. */
+  flex: 1 1 auto;
   min-width: 0;
   cursor: pointer;
 }
@@ -312,7 +313,7 @@
   position: fixed;
   z-index: 2;
   inset-inline: var(--space-4);
-  inset-block-end: max(var(--space-7), env(safe-area-inset-bottom));
+  inset-block-end: max(var(--space-4), var(--tabbar-clearance));
   width: fit-content;
   max-width: calc(100% - 2 * var(--space-4));
   margin-inline: auto;
@@ -329,4 +330,10 @@
 .emptyState > span {
   display: grid;
   font-size: var(--font-size-headline);
+}
+
+@media print {
+  .storageNotice {
+    display: none;
+  }
 }

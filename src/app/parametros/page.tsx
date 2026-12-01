@@ -1,16 +1,19 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ENERGY_TARIFFS } from '../../domain/energyTariffs';
 import { formatNumericInput, parseParameterNumber } from '../../domain/fieldValues';
+import { formatIsoMonth } from '../../domain/format';
 import { energyDefaultsForState, findPrinter } from '../../domain/parameterCatalog';
 import { PRINTERS } from '../../domain/printers';
 import { paramsSchema } from '../../store/schema';
 import { useAppStore } from '../../store/useAppStore';
 import { Button } from '../../components/ui/Button';
 import { GlassCard } from '../../components/ui/GlassCard';
+import { PrintLink } from '../../components/report/PrintLink';
 import { NumberField } from '../../components/ui/NumberField';
+import { Pill } from '../../components/ui/Pill';
 import { Select, type SelectOption } from '../../components/ui/Select';
 import styles from '../../components/calculator/calculator.module.css';
 import { BackupControls } from './BackupControls';
@@ -53,6 +56,8 @@ export default function ParamsPage() {
   const [useCatalogPrice, setUseCatalogPrice] = useState(false);
   const [edits, setEdits] = useState<Partial<Record<Field, string>>>({});
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
+  const form = useRef<HTMLFormElement>(null);
+  const focusInvalid = useRef(false);
   const printerId = printer ?? params.printerId ?? '';
   const currentUf = stateUf === undefined ? params.stateUf : stateUf;
   const tariff = ENERGY_TARIFFS.find(({ uf }) => uf === currentUf);
@@ -60,6 +65,19 @@ export default function ParamsPage() {
   const energy = useCatalogPrice ? energyDefaultsForState(currentUf) : params;
   const editableFields = fields.filter(({ key }) => key !== 'customPowerW' || printerId === 'outra');
   const energyEdited = edits.energyPricePerKwh !== undefined || energy.energyPriceEdited;
+  // The catalog note only describes a value that still comes from the catalog.
+  const energyHint = !tariff
+    ? 'Escolha um estado para usar a média do catálogo ou informe o valor por kWh da sua conta.'
+    : energyEdited
+      ? `Valor alterado por você. Não é mais a média de ${tariff.name} do catálogo.`
+      : `Média do estado sem impostos (ANEEL, ${formatIsoMonth(tariff.referenceDate)}). Confira o valor por kWh na sua conta.`;
+
+  // After a refused save, focus goes to the first invalid field, which reads its error.
+  useEffect(() => {
+    if (!focusInvalid.current) return;
+    focusInvalid.current = false;
+    form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  }, [errors]);
 
   function clearDraft() {
     setPrinter(undefined);
@@ -99,10 +117,12 @@ export default function ParamsPage() {
         const key = path[0];
         if (fields.some((field) => field.key === key)) invalid[key as Field] ??= 'Revise o valor informado.';
       }
+      focusInvalid.current = true;
       setErrors(invalid);
       return;
     }
     if (Object.keys(invalid).length) {
+      focusInvalid.current = true;
       setErrors(invalid);
       return;
     }
@@ -115,9 +135,10 @@ export default function ParamsPage() {
     <main className={styles.page}>
       <header className={styles.header}>
         <h1>Parâmetros</h1>
+        <PrintLink hint="O relatório usa os parâmetros salvos." />
       </header>
       <GlassCard title="Parâmetros de impressão">
-        <form onSubmit={save}>
+        <form ref={form} noValidate onSubmit={save}>
           <Select label="Estado" options={stateOptions} placeholder="Escolher estado"
             value={currentUf ?? (stateUf === null || params.energyPricePerKwh !== null ? 'sem-estado' : '')}
             onChange={(event) => {
@@ -140,7 +161,7 @@ export default function ParamsPage() {
             <div key={key}>
               <NumberField label={label} unit={unit} placeholder={example}
                 required={key === 'customPowerW'}
-                hint={key === 'energyPricePerKwh' ? 'Média do estado sem impostos (ANEEL, nov/2026). Confira o valor por kWh na sua conta.' : undefined}
+                hint={key === 'energyPricePerKwh' ? energyHint : undefined}
                 value={edits[key] ?? formatNumericInput(key === 'energyPricePerKwh' ? energy.energyPricePerKwh : params[key], unit === '%')}
                 error={errors[key]}
                 onChange={(event) => {
@@ -151,6 +172,7 @@ export default function ParamsPage() {
               />
               {key === 'energyPricePerKwh' && tariff && (
                 <div className={parameterStyles.actions}>
+                  {energyEdited && <Pill tone="warning">Tarifa alterada</Pill>}
                   <a className={parameterStyles.hint} href={tariff.sourceUrl}>Fonte da tarifa</a>
                   <Button variant="secondary" disabled={!energyEdited} onClick={restoreCatalogPrice}>
                     Restaurar tarifa do catálogo
