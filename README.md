@@ -62,34 +62,42 @@ Para desenvolver, crie um arquivo `.env.local` (ignorado pelo Git) com `NEXT_PUB
 
 ```text
 src/
-  domain/      regras de negócio em funções puras: custo, preço, faixas, catálogos, formatação
-  store/       estado (Zustand + persist), schemas Zod, migração e backup
+  domain/        regras de negócio em funções puras, só com números: custo, preço, faixas, catálogos, formatação
+  forms/         conversão entre o que é digitado (texto) e o modelo do domínio; mensagens de campo
+  store/         estado (Zustand + persist), ações, schemas Zod, migração e backup
+  hooks/         hooks compartilhados (useHydrated, useToast, useFocusAfterRender)
   components/
-    ui/          componentes base (GlassCard, NumberField, Select, MultiSelect, TabBar, BottomSheet…)
-    calculator/  tela Calcular (PriceHero, ChannelCard, CostBreakdownBar, simulação)
+    ui/          componentes base, sem regra de negócio (Button, GlassCard, NumberField, Select, TabBar, BottomSheet…)
+    layout/      casca de página (PageShell), avisos e leitura do estado salvo
+  features/      uma pasta por funcionalidade, com componentes, hook da tela, estilos e testes
+    calculator/  tela Calcular (usePieceDraft, PriceHero, ChannelCard, ExtrasPicker, simulação)
+    pieces/      tela Peças
+    channels/    tela Canais e editor de faixas
+    settings/    tela Parâmetros (useParamsForm) e backup
     report/      relatório para impressão
-    feedback/    botão e formulário de feedback
-  app/         rotas do App Router
-  styles/      tokens.css, globals.css, print.css
-docs/planejamento.md
-AGENTS.md
+    feedback/    botão e formulário de feedback (useFeedbackForm)
+  app/           rotas do App Router; cada page.tsx só monta a tela da funcionalidade
+  styles/        tokens.css, globals.css, print.css
 ```
 
 A dependência é de mão única:
 
 ```text
-app / components  →  store  →  domain
+app  →  features  →  components / hooks  →  store / forms  →  domain
 ```
 
-- `app` e `components` importam de `store` e de `domain`.
-- `store` importa de `domain`.
 - `domain` não importa React, store nem nada de fora da pasta.
+- `forms` importa só de `domain`; `store` importa de `domain`.
+- Componentes de `components/ui` não importam de `features`.
+- Imports entre pastas usam o alias `@/` (por exemplo `@/domain/pricing`).
 
-Todo cálculo fica em `src/domain`; componente não faz conta. Fórmulas e valores padrão do domínio só mudam com um teste que comprove o novo comportamento contra a seção 4 do planejamento. Componentes usam somente os tokens de `src/styles/tokens.css`.
+Todo cálculo fica em `src/domain`; componente não faz conta. A lógica de cada tela fica em um hook (`usePieceDraft`, `useParamsForm`, `useFeedbackForm`) e o componente só monta a interface. Fórmulas e valores padrão do domínio só mudam com um teste que comprove o novo comportamento contra a seção 4 do planejamento. Componentes usam somente os tokens de `src/styles/tokens.css`.
 
 ## Dados e backup
 
 - O estado (parâmetros, canais e peças) fica na chave `preco3d:v1` do `localStorage`, só naquele navegador.
+- Parâmetros são salvos automaticamente a cada valor válido digitado; não há botão de salvar.
+- Na Calcular, "Nova peça" limpa só os dados da peça. Parâmetros, canais e peças salvas continuam como estão.
 - Dado salvo que não passa na validação é descartado: o app volta aos valores padrão e avisa.
 - Em **Parâmetros → Backup e padrões**, "Exportar JSON" baixa o arquivo `calculapreco3d-backup.json` com parâmetros, canais e peças. "Importar JSON" valida o arquivo e, depois de uma confirmação, substitui os dados do navegador; arquivo inválido é recusado com mensagem. É assim que se leva os dados de um aparelho para outro.
 - O imposto usado em todos os cálculos é o de Parâmetros. Cada peça guarda o imposto do momento em que foi salva apenas como registro.
