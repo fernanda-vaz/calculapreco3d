@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { Button } from './Button';
-import styles from './ui.module.css';
+import styles from './surfaces.module.css';
 
 type EmptyStateProps = {
   icon: ReactNode;

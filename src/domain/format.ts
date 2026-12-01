@@ -37,8 +37,16 @@ export function parseDecimal(input: string): number | null {
   return Number.isFinite(value) ? value : null;
 }
 
+const decimalFormatters = new Map<string, Intl.NumberFormat>();
+
 export function formatDecimal(value: number, maximumFractionDigits = 2, minimumFractionDigits = 0): string {
-  return new Intl.NumberFormat('pt-BR', { minimumFractionDigits, maximumFractionDigits }).format(value);
+  const key = `${minimumFractionDigits}:${maximumFractionDigits}`;
+  let formatter = decimalFormatters.get(key);
+  if (!formatter) {
+    formatter = new Intl.NumberFormat('pt-BR', { minimumFractionDigits, maximumFractionDigits });
+    decimalFormatters.set(key, formatter);
+  }
+  return formatter.format(value);
 }
 
 /** Formats a calendar date written as YYYY-MM-DD, without shifting it across time zones. */
