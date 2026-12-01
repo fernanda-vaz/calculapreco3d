@@ -1,5 +1,15 @@
 import type { ExtraItem } from './types';
 
+/** `extraId` of a material typed by the user instead of picked from the catalog. */
+export const CUSTOM_EXTRA_ID = 'outro';
+export const CUSTOM_EXTRA_LABEL = 'Outro';
+
+/** How the cost of one item is counted, shown next to its quantity. */
+export const EXTRA_UNIT_LABELS: Record<ExtraItem['unit'], string> = {
+  unidade: 'un.',
+  aplicacao: 'aplic.',
+};
+
 export const EXTRAS: readonly ExtraItem[] = [
   { id: 'caixa-de-papelao', name: 'Caixa de papelão', group: 'embalagem', unit: 'unidade' },
   { id: 'envelope-de-seguranca-ou-saco-de-envio', name: 'Envelope de segurança ou saco de envio', group: 'embalagem', unit: 'unidade' },

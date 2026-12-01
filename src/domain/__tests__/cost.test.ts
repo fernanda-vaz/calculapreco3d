@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { computeCost } from '../cost';
-import type { ResolvedParams } from '../types';
+import { computeCost } from '@/domain/cost';
+import type { ResolvedParams } from '@/domain/types';
 
 const spreadsheetParams: ResolvedParams = {
   energyPricePerKwh: 0.8,

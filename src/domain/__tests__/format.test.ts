@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatBRL, formatIsoMonth, formatPercent, formatSignedBRL, parseDecimal } from '../format';
+import { formatBRL, formatIsoMonth, formatPercent, formatSignedBRL, parseDecimal } from '@/domain/format';
 
 describe('formatBRL', () => {
   it.each([

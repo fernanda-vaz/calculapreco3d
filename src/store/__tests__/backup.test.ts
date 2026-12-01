@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CHANNELS, DEFAULT_PARAMS } from '../../domain/defaults';
-import { energyDefaultsForState, findPrinter } from '../../domain/parameterCatalog';
-import { exportBackup, importBackup } from '../backup';
-import type { SavedState } from '../schema';
-import { createAppStore } from '../useAppStore';
+import { DEFAULT_CHANNELS, DEFAULT_PARAMS } from '@/domain/defaults';
+import { energyDefaultsForState, findPrinter } from '@/domain/parameterCatalog';
+import { exportBackup, importBackup } from '@/store/backup';
+import type { SavedState } from '@/store/schema';
+import { createAppStore } from '@/store/useAppStore';
 
 const snapshot: SavedState = {
   params: { ...DEFAULT_PARAMS, ...energyDefaultsForState('DF'), printerId: 'bambu-a1-mini' },
