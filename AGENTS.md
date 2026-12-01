@@ -7,6 +7,9 @@
   sem SDK. Guia para agentes: https://documentation.formspark.io/skills/formspark/SKILL.md
 - Todo cálculo fica em src/domain, em funções puras. Componentes não fazem conta.
 - src/domain não importa React, store nem nada de fora da pasta.
+- Dependência de mão única: app → features → components/hooks → store/forms → domain.
+  Texto digitado vira número em src/forms; a lógica de cada tela fica em um hook da
+  funcionalidade (src/features/<nome>); page.tsx só monta a tela. Use o alias @/ nos imports.
 - Use somente os tokens de src/styles/tokens.css. Nunca escreva cor, raio,
   sombra ou blur literal em componente.
 - Não altere fórmulas nem valores padrão de src/domain sem um teste que
