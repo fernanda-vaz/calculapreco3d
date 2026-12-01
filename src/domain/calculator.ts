@@ -1,101 +1,58 @@
-import { computeCost } from './cost';
-import { parseDecimal } from './format';
-import { formatNumericInput, parseMarginPercent } from './fieldValues';
-import { priceForChannel, profitAt } from './pricing';
-import { resolveParams } from './resolveParams';
-import type { Channel, Params, Piece, PieceExtra, Printer } from './types';
+import { computeCost, type PieceCost } from './cost';
+import { priceForChannel, profitAt, type ChannelPrices, type SaleResult } from './pricing';
+import { resolveParams, type MissingParam } from './resolveParams';
+import type { Channel, Params, Piece } from './types';
 
-export type PieceDraft = {
-  printHours: string;
-  netWeightG: string;
-  colorSwaps: number;
-  postProcessMin: string;
-  filamentPricePerKg: string;
-  margin: string;
-  extras: readonly { value: string; quantity: string; unitCost: string; customName?: string }[];
-};
+/** What defines the price of a piece. `margin` is null while the desired margin is not valid. */
+export type PieceInput = Pick<
+  Piece,
+  'printHours' | 'netWeightG' | 'colorSwaps' | 'postProcessMin' | 'filamentPricePerKg' | 'extras'
+> & { margin: number | null };
 
-export function draftFromPiece(piece: Piece): PieceDraft {
-  return {
-    printHours: formatNumericInput(piece.printHours),
-    netWeightG: formatNumericInput(piece.netWeightG),
-    colorSwaps: piece.colorSwaps,
-    postProcessMin: formatNumericInput(piece.postProcessMin),
-    filamentPricePerKg: formatNumericInput(piece.filamentPricePerKg ?? null),
-    margin: formatNumericInput(piece.margin, true),
-    extras: piece.extras.map(({ extraId, quantity, unitCost, customName }) => ({
-      value: extraId,
-      quantity: formatNumericInput(quantity),
-      unitCost: formatNumericInput(unitCost),
-      customName,
-    })),
-  };
-}
+export type ChannelQuote = ChannelPrices & { channel: Channel };
 
-export function evaluatePiece(draft: PieceDraft, params: Params, printers: readonly Printer[], channels: readonly Channel[]) {
-  const resolved = resolveParams(params, printers);
-  if (Array.isArray(resolved)) return { status: 'missing-params' as const, fields: resolved };
+export type PieceEvaluation =
+  | { status: 'missing-params'; fields: MissingParam[] }
+  | { status: 'ready'; cost: PieceCost; quotes: ChannelQuote[]; piece: PieceInput & { taxRate: number } };
 
-  const printHours = parseDecimal(draft.printHours);
-  const netWeightG = parseDecimal(draft.netWeightG);
-  const postProcessMin = parseDecimal(draft.postProcessMin);
-  const filamentPricePerKg = parseDecimal(draft.filamentPricePerKg);
+export type ReadyEvaluation = Extract<PieceEvaluation, { status: 'ready' }>;
 
-  if (
-    printHours === null || printHours <= 0 || netWeightG === null || netWeightG <= 0 ||
-    postProcessMin === null || postProcessMin < 0 ||
-    (draft.filamentPricePerKg.trim() !== '' && (filamentPricePerKg === null || filamentPricePerKg < 0))
-  ) return { status: 'missing-piece' as const };
+export type SaleQuote = { channel: Channel; result: SaleResult };
 
-  const extras: PieceExtra[] = [];
-  for (const item of draft.extras) {
-    const quantity = parseDecimal(item.quantity);
-    const unitCost = parseDecimal(item.unitCost);
-    const customName = item.customName?.trim();
-    if (quantity === null || quantity <= 0 || unitCost === null || unitCost < 0 ||
-      (item.value === 'outro' && !customName)) {
-      return { status: 'invalid-extras' as const };
-    }
-    extras.push({ extraId: item.value, quantity, unitCost, ...(customName && { customName }) });
-  }
+/** Cost of the piece and its minimum and indicated price in every enabled channel. */
+export function quotePiece(input: PieceInput, params: Params, channels: readonly Channel[]): PieceEvaluation {
+  const resolved = resolveParams(params);
+  if (Array.isArray(resolved)) return { status: 'missing-params', fields: resolved };
 
-  const margin = parseMarginPercent(draft.margin) ?? NaN;
+  // Every calculation uses the current tax of the parameters (RN-14).
   const piece = {
-    printHours,
-    netWeightG,
-    colorSwaps: draft.colorSwaps,
-    postProcessMin,
-    filamentPricePerKg: filamentPricePerKg ?? undefined,
-    margin,
+    printHours: input.printHours,
+    netWeightG: input.netWeightG,
+    colorSwaps: input.colorSwaps,
+    postProcessMin: input.postProcessMin,
+    filamentPricePerKg: input.filamentPricePerKg,
+    margin: input.margin,
     taxRate: params.defaultTaxRate,
-    extras,
+    extras: input.extras,
   };
   const cost = computeCost(piece, resolved);
   const quotes = channels.filter(({ enabled }) => enabled).map((channel) => ({
     channel,
-    ...priceForChannel(cost.totalCost, channel, margin, piece.taxRate),
+    ...priceForChannel(cost.totalCost, channel, piece.margin, piece.taxRate),
   }));
 
-  return { status: 'ready' as const, cost, quotes, piece };
+  return { status: 'ready', cost, quotes, piece };
 }
 
-export function costShare(amount: number, total: number): string {
-  return total > 0 ? `${amount / total * 100}%` : '0%';
+/** The quote shown in evidence: the preferred channel when it is still enabled, otherwise the first one. */
+export function featuredQuote(quotes: readonly ChannelQuote[], preferredChannelId?: string): ChannelQuote | undefined {
+  return quotes.find(({ channel }) => channel.id === preferredChannelId) ?? quotes[0];
 }
 
-export function simulateSale(input: string, cost: number, channels: readonly Channel[], taxRate: number) {
-  const price = parseDecimal(input);
-  if (price === null || price <= 0) return null;
-
+/** Profit and real margin of selling at `price` in every enabled channel (RN-10). */
+export function simulateSale(price: number, cost: number, channels: readonly Channel[], taxRate: number): SaleQuote[] {
   return channels.filter(({ enabled }) => enabled).map((channel) => ({
     channel,
     result: profitAt(price, cost, channel, taxRate),
   }));
-}
-
-export function numericFieldError(value: string, minimum: 'positive' | 'nonnegative'): string | undefined {
-  if (!value) return undefined;
-  const amount = parseDecimal(value);
-  if (amount !== null && (minimum === 'positive' ? amount > 0 : amount >= 0)) return undefined;
-  return minimum === 'positive' ? 'Informe um valor maior que zero.' : 'Informe um valor não negativo.';
 }

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { CSSProperties } from 'react';
-import { GlassCard } from '../../components/ui/GlassCard';
+import { GlassCard } from '@/components/ui/GlassCard';
 import styles from './styleguide.module.css';
 
 const palettes = [

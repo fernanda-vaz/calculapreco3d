@@ -1,20 +1,21 @@
 'use client';
 
 import { useState } from 'react';
-import { BottomSheet } from '../../components/ui/BottomSheet';
-import { Button } from '../../components/ui/Button';
-import { EmptyState } from '../../components/ui/EmptyState';
-import { GlassCard } from '../../components/ui/GlassCard';
-import { MarginField } from '../../components/ui/MarginField';
-import { MultiSelect, type MultiSelectItem } from '../../components/ui/MultiSelect';
-import { NumberField } from '../../components/ui/NumberField';
-import { Pill } from '../../components/ui/Pill';
-import { SegmentedControl } from '../../components/ui/SegmentedControl';
-import { Select } from '../../components/ui/Select';
-import { StatCell } from '../../components/ui/StatCell';
-import { Stepper } from '../../components/ui/Stepper';
-import { TabBar } from '../../components/ui/TabBar';
-import { Toast } from '../../components/ui/Toast';
+import { BottomSheet } from '@/components/ui/BottomSheet';
+import { Button } from '@/components/ui/Button';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { GlassCard } from '@/components/ui/GlassCard';
+import { MarginField } from '@/features/calculator/MarginField';
+import { ExtrasPicker } from '@/features/calculator/ExtrasPicker';
+import type { ExtraDraft } from '@/forms/pieceDraft';
+import { NumberField } from '@/components/ui/NumberField';
+import { Pill } from '@/components/ui/Pill';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
+import { Select } from '@/components/ui/Select';
+import { StatCell } from '@/components/ui/StatCell';
+import { Stepper } from '@/components/ui/Stepper';
+import { TabBar } from '@/components/ui/TabBar';
+import { ToastRegion } from '@/components/ui/ToastRegion';
 import styles from './styleguide.module.css';
 
 const extras = [
@@ -42,8 +43,8 @@ export function ComponentExamples() {
   const [mode, setMode] = useState('commercial');
   const [requiredMode, setRequiredMode] = useState('');
   const [requiredMaterial, setRequiredMaterial] = useState('');
-  const [items, setItems] = useState<MultiSelectItem[]>([{ value: 'magnet', quantity: '2', unitCost: '1,00' }]);
-  const [requiredItems, setRequiredItems] = useState<MultiSelectItem[]>([]);
+  const [items, setItems] = useState<ExtraDraft[]>([{ value: 'ima-neodimio', quantity: '2', unitCost: '1,00' }]);
+  const [requiredItems, setRequiredItems] = useState<ExtraDraft[]>([]);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
 
@@ -71,10 +72,10 @@ export function ComponentExamples() {
               error={requiredMaterial ? undefined : 'Escolha um material.'}
               onChange={(event) => setRequiredMaterial(event.currentTarget.value)} />
             <Select label="Material fixo" options={extras} defaultValue="box" disabled />
-            <MultiSelect label="Materiais extras" options={extras} items={items} onItemsChange={setItems} />
-            <MultiSelect label="Extras obrigatórios" options={extras} items={requiredItems} onItemsChange={setRequiredItems}
+            <ExtrasPicker items={items} onItemsChange={setItems} />
+            <ExtrasPicker items={requiredItems} onItemsChange={setRequiredItems}
               error={requiredItems.length ? undefined : 'Escolha pelo menos um material extra.'} />
-            <MultiSelect label="Extras indisponíveis" options={extras} items={[]} onItemsChange={() => undefined} disabled />
+            <ExtrasPicker items={[]} onItemsChange={() => undefined} disabled />
           </GlassCard>
 
           <GlassCard title="Contador e segmentos">
@@ -104,9 +105,7 @@ export function ComponentExamples() {
               </Button>
               <Button disabled>Salvar indisponível</Button>
             </div>
-            <div className={styles.notice}>
-              {notice && <Toast message={notice.message} tone={notice.tone} onDismiss={() => setNotice(null)} />}
-            </div>
+            <ToastRegion message={notice?.message ?? ''} tone={notice?.tone} onDismiss={() => setNotice(null)} />
           </GlassCard>
 
           <GlassCard title="Cartão e métricas" variant="strong">

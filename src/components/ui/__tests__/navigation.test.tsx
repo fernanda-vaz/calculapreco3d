@@ -1,8 +1,8 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { usePathname } from 'next/navigation';
-import { BottomSheet } from '../BottomSheet';
-import { TabBar } from '../TabBar';
+import { BottomSheet } from '@/components/ui/BottomSheet';
+import { TabBar } from '@/components/ui/TabBar';
 
 vi.mock('next/navigation', () => ({ usePathname: vi.fn() }));
 

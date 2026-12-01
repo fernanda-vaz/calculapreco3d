@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CHANNELS, DEFAULT_PARAMS } from '../../domain/defaults';
-import type { Piece } from '../../domain/types';
-import { STORAGE_KEY, createAppStore } from '../useAppStore';
+import { DEFAULT_CHANNELS, DEFAULT_PARAMS } from '@/domain/defaults';
+import type { Piece } from '@/domain/types';
+import { STORAGE_KEY, createAppStore } from '@/store/useAppStore';
 
 const piece: Piece = {
   id: 'topper',
@@ -33,8 +33,9 @@ describe('app store persistence', () => {
     await first.persist.rehydrate();
 
     first.getState().updateParams({ stateUf: 'DF', energyPricePerKwh: 0.8343 });
-    first.getState().setChannels(DEFAULT_CHANNELS.map((channel) => ({ ...channel, enabled: false })));
-    first.getState().setPieces([piece]);
+    for (const { id } of DEFAULT_CHANNELS) first.getState().toggleChannel(id);
+    const savedPiece = first.getState().savePiece(piece);
+    expect(savedPiece).toMatchObject({ ...piece, updatedAt: expect.any(String) });
 
     const raw = storage.getItem(STORAGE_KEY);
     expect(raw).toBeTruthy();
@@ -47,7 +48,7 @@ describe('app store persistence', () => {
     await reloaded.persist.rehydrate();
     expect(reloaded.getState().params).toMatchObject({ stateUf: 'DF', energyPricePerKwh: 0.8343 });
     expect(reloaded.getState().channels.every((channel) => !channel.enabled)).toBe(true);
-    expect(reloaded.getState().pieces).toEqual([piece]);
+    expect(reloaded.getState().pieces).toEqual([savedPiece]);
     expect(reloaded.getState().storageWarning).toBeNull();
   });
 
@@ -94,7 +95,7 @@ describe('app store persistence', () => {
       params: DEFAULT_PARAMS,
       channels: DEFAULT_CHANNELS,
       pieces: [],
-      storageWarning: 'Os dados salvos estavam corrompidos. Os valores padrão foram restaurados.',
+      storageWarning: 'corrupted',
     });
     expect(storage.getItem(STORAGE_KEY)).toBeNull();
 
@@ -106,8 +107,62 @@ describe('app store persistence', () => {
     const store = createAppStore(() => { throw new Error('Blocked'); });
     await store.persist.rehydrate();
 
-    expect(store.getState().storageWarning).toBe('O armazenamento do navegador está indisponível.');
+    expect(store.getState().storageWarning).toBe('unavailable');
     store.getState().updateParams({ printerCost: 1500 });
     expect(store.getState().params.printerCost).toBe(1500);
+  });
+});
+
+describe('app store actions', () => {
+  it('assigns an ID and a save time to a new piece, and keeps the ID when the piece is saved again', () => {
+    const store = createAppStore(() => createMemoryStorage());
+    const fields = { ...piece, id: undefined };
+
+    const created = store.getState().savePiece(fields);
+    expect(created?.id).toMatch(/^[0-9a-f-]{36}$/);
+    expect(Number.isNaN(Date.parse(created!.updatedAt))).toBe(false);
+
+    const updated = store.getState().savePiece({ ...fields, id: created!.id, netWeightG: 40 });
+    expect(updated).toMatchObject({ id: created!.id, netWeightG: 40 });
+    expect(store.getState().pieces).toEqual([updated]);
+  });
+
+  it('refuses a piece that is not valid instead of saving it', () => {
+    const store = createAppStore(() => createMemoryStorage());
+    expect(store.getState().savePiece({ ...piece, name: '   ' })).toBeNull();
+    expect(store.getState().savePiece({ ...piece, margin: 0.1 })).toBeNull();
+    expect(store.getState().pieces).toEqual([]);
+  });
+
+  it('duplicates a piece under a new ID and deletes only the requested one across reloads', async () => {
+    const storage = createMemoryStorage();
+    const store = createAppStore(() => storage);
+    store.getState().savePiece(piece);
+    const copy = store.getState().duplicatePiece(piece.id);
+    expect(copy).toMatchObject({ name: 'Topper de bolo (cópia)', extras: piece.extras });
+    expect(copy?.id).not.toBe(piece.id);
+    expect(store.getState().duplicatePiece('missing')).toBeNull();
+    expect(store.getState().pieces).toHaveLength(2);
+
+    store.getState().deletePiece(copy!.id);
+    const reopened = createAppStore(() => storage);
+    await reopened.persist.rehydrate();
+    expect(reopened.getState().pieces).toMatchObject([{ id: piece.id, name: piece.name }]);
+  });
+
+  it('adds a new channel, replaces an existing one and toggles it', () => {
+    const store = createAppStore(() => createMemoryStorage());
+    const [first] = DEFAULT_CHANNELS;
+    const custom = { ...first, id: 'encomendas', name: 'Encomendas' };
+
+    store.getState().saveChannel(custom);
+    expect(store.getState().channels.at(-1)).toEqual(custom);
+    store.getState().saveChannel({ ...first, name: 'ML' });
+    expect(store.getState().channels).toHaveLength(DEFAULT_CHANNELS.length + 1);
+    expect(store.getState().channels[0].name).toBe('ML');
+
+    store.getState().toggleChannel('encomendas');
+    expect(store.getState().channels.at(-1)?.enabled).toBe(false);
+    expect(store.getState().channels[0].enabled).toBe(true);
   });
 });

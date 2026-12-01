@@ -1,6 +1,7 @@
 import { z } from 'zod';
-import { MIN_MARGIN } from '../domain/defaults';
-import { areFeeTiersContinuous } from '../domain/feeTiers';
+import { MIN_MARGIN } from '@/domain/defaults';
+import { CUSTOM_EXTRA_ID } from '@/domain/extras';
+import { areFeeTiersContinuous } from '@/domain/feeTiers';
 
 const identifier = z.string().min(1);
 const name = z.string().trim().min(1);
@@ -50,7 +51,7 @@ const pieceExtraSchema = z.object({
   customName: name.optional(),
   quantity: positive,
   unitCost: nonnegative,
-}).refine((item) => item.extraId !== 'outro' || item.customName !== undefined, {
+}).refine((item) => item.extraId !== CUSTOM_EXTRA_ID || item.customName !== undefined, {
   path: ['customName'],
   message: 'Informe o nome do material extra.',
 });
