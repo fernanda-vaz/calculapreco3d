@@ -1,0 +1,73 @@
+.button {
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-full);
+  min-height: var(--touch-target);
+  padding-inline: var(--space-4);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-weight: 600;
+  transition:
+    transform var(--motion-fast) var(--motion-ease),
+    background-color var(--motion-base) var(--motion-ease),
+    border-color var(--motion-base) var(--motion-ease),
+    box-shadow var(--motion-base) var(--motion-ease),
+    opacity var(--motion-base) var(--motion-ease);
+}
+
+.primary {
+  width: 100%;
+  color: var(--bg-base);
+  background: var(--text-primary);
+}
+
+.secondary {
+  background: var(--glass-tint);
+  color: var(--text-primary);
+}
+
+/* Hover only where a pointer can hover, so a tap does not leave the state stuck. */
+@media (hover: hover) {
+  .primary:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-lift);
+  }
+
+  .secondary:hover:not(:disabled) {
+    border-color: var(--glass-highlight);
+    background: linear-gradient(var(--glass-fill-strong), var(--glass-fill-strong)), var(--glass-tint);
+  }
+}
+
+.button:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.button svg {
+  transition: transform var(--motion-base) var(--motion-spring);
+}
+
+.button:active:not(:disabled) svg {
+  transform: scale(0.85);
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.button:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.button[aria-invalid="true"] {
+  border-color: var(--negative);
+}
+
+@media (min-width: 768px) {
+  .primary {
+    width: auto;
+  }
+}

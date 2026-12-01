@@ -11,7 +11,7 @@ export default function StyleguidePage() {
   return (
     <main className={styles.page}>
       <header className={styles.intro}>
-        <h1>Guia de estilos</h1>
+        <h1 className="page-title">Guia de estilos</h1>
         <nav aria-label="Seções do guia" className={styles.index}>
           <a href="#tokens">Tokens</a>
           <a href="#campos">Campos</a>

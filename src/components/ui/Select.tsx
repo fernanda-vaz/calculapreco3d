@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, type ComponentPropsWithoutRef } from 'react';
-import styles from './ui.module.css';
+import styles from './fields.module.css';
 
 type SelectItem = {
   value: string;

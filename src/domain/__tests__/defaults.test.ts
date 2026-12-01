@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CHANNELS, DEFAULT_MARGIN, DEFAULT_PARAMS, MIN_MARGIN } from '../defaults';
-import { ENERGY_TARIFFS } from '../energyTariffs';
-import { EXTRAS } from '../extras';
-import { PRINTERS } from '../printers';
-import { resolveParams } from '../resolveParams';
+import { DEFAULT_CHANNELS, DEFAULT_MARGIN, DEFAULT_PARAMS, MIN_MARGIN } from '@/domain/defaults';
+import { ENERGY_TARIFFS } from '@/domain/energyTariffs';
+import { EXTRAS } from '@/domain/extras';
+import { PRINTERS } from '@/domain/printers';
+import { resolveParams } from '@/domain/resolveParams';
 
 describe('domain defaults', () => {
   it('uses the initial rates from the plan', () => {

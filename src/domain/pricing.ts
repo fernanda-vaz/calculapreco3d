@@ -2,7 +2,9 @@ import { MIN_MARGIN } from './defaults';
 import type { Channel, FeeTier } from './types';
 
 type Profit = { profit: number; margin: number };
-type PriceQuote = Profit & {
+
+/** A price that fits one fee tier of a channel, already rounded (RN-13). */
+export type PriceQuote = Profit & {
   status: 'available';
   price: number;
   exactPrice: number;
@@ -10,7 +12,18 @@ type PriceQuote = Profit & {
   adjustedToFloor: boolean;
 };
 
-type PriceResult = PriceQuote | { status: 'unavailable' };
+/** `unavailable` means no tier leaves the requested margin (RN-09). */
+export type PriceResult = PriceQuote | { status: 'unavailable' };
+
+/** The indicated price also has no value while the desired margin itself is invalid. */
+export type IndicatedPrice = PriceResult | { status: 'invalid-margin' };
+
+export type ChannelPrices = { minimum: PriceResult; indicated: IndicatedPrice };
+
+/** Profit of selling at a given price (RN-10). */
+export type SaleResult =
+  | { status: 'unavailable' }
+  | (Profit & { status: 'available'; price: number; tier: FeeTier; isLoss: boolean; belowMinimumMargin: boolean });
 
 function ceilingCents(price: number): number {
   const cents = price * 100;
@@ -57,16 +70,17 @@ function quoteForMargin(cost: number, channel: Channel, margin: number, taxRate:
   return best ?? { status: 'unavailable' };
 }
 
-export function priceForChannel(cost: number, channel: Channel, margin: number, taxRate: number) {
+/** `margin` is null (or out of range) while the desired margin is not valid; the minimum is still quoted. */
+export function priceForChannel(cost: number, channel: Channel, margin: number | null, taxRate: number): ChannelPrices {
   const minimum = quoteForMargin(cost, channel, MIN_MARGIN, taxRate);
-  const indicated = margin > MIN_MARGIN && margin < 1
+  const indicated: IndicatedPrice = margin !== null && margin > MIN_MARGIN && margin < 1
     ? quoteForMargin(cost, channel, margin, taxRate)
-    : { status: 'invalid-margin' as const };
+    : { status: 'invalid-margin' };
 
   return { minimum, indicated };
 }
 
-export function profitAt(price: number, cost: number, channel: Channel, taxRate: number) {
+export function profitAt(price: number, cost: number, channel: Channel, taxRate: number): SaleResult {
   if (!Number.isFinite(price) || price <= 0) return { status: 'unavailable' as const };
 
   const tier = channel.tiers.find(({ minPrice, maxPrice }) =>

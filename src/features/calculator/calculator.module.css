@@ -1,0 +1,410 @@
+.fields,
+.results {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.results:empty {
+  display: none;
+}
+
+.split .newPiece {
+  gap: var(--space-2);
+}
+
+.total {
+  font-size: var(--font-size-headline);
+  line-height: var(--line-height-headline);
+  font-weight: 600;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-rise));
+  }
+}
+
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+@keyframes price-pop {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-2)) scale(0.96);
+  }
+}
+
+@keyframes value-flash {
+  from { opacity: 0.35; }
+}
+
+@keyframes save-ready {
+  50% { transform: scale(1.18); }
+}
+
+@keyframes sheen {
+  to { background-position: 100% 50%; }
+}
+
+.heroMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.name {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.name input {
+  min-height: var(--touch-target);
+  padding-inline: var(--space-3);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-full);
+  background: var(--glass-tint);
+  transition:
+    border-color var(--motion-base) var(--motion-ease),
+    box-shadow var(--motion-base) var(--motion-ease);
+}
+
+.name input:focus-visible {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-focus);
+}
+
+@media (hover: hover) {
+  .name input:hover {
+    border-color: var(--glass-highlight);
+  }
+
+  .channel:hover:not([aria-pressed="true"]) {
+    background: var(--glass-fill);
+  }
+}
+
+.name input::placeholder {
+  color: var(--text-muted);
+}
+
+.name input:focus-visible,
+.channel:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.hero {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  margin-block-end: var(--space-3);
+  padding: var(--space-4) var(--space-4) var(--space-6);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, var(--hero-from), var(--hero-to), var(--hero-from));
+  background-size: 220% 220%;
+  box-shadow: var(--shadow-glass);
+  animation: hero-in var(--motion-enter) var(--motion-spring) backwards;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The gradient slides slowly, so the result card feels alive without distracting. */
+  .hero {
+    animation:
+      hero-in var(--motion-enter) var(--motion-spring) backwards,
+      sheen var(--motion-sheen) ease-in-out infinite alternate;
+  }
+}
+
+.heroTag {
+  display: inline-block;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+}
+
+.heroPrice {
+  color: var(--hero-on);
+  font-size: clamp(var(--font-size-headline), 10vw, var(--font-size-display));
+  line-height: var(--line-height-display);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  transform-origin: left center;
+  /* Replays whenever the price changes (the element is keyed by the price): 200 ms, no counting. */
+  animation: price-pop var(--motion-base) var(--motion-ease);
+}
+
+.heroPrice span {
+  /* Half the size of the price (section 2.4); white on the coral gradient needs at least 24px (section 2.2). */
+  font-size: max(0.5em, 24px);
+}
+
+.hero .heroSave {
+  position: absolute;
+  inset-inline-end: var(--space-4);
+  inset-block-end: calc(-1 * var(--space-3));
+  width: var(--touch-target);
+  padding: 0;
+  font-size: var(--font-size-title);
+  box-shadow: var(--shadow-glass);
+  /* Pulses once when the piece becomes ready to save. */
+  animation: save-ready var(--motion-enter) var(--motion-ease);
+}
+
+.hero .heroSave:disabled {
+  animation: none;
+}
+
+@media (hover: hover) {
+  .hero .heroSave:hover:not(:disabled) {
+    transform: scale(1.08);
+  }
+}
+
+.channels {
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm);
+}
+
+.channels li + li {
+  border-block-start: 1px solid var(--glass-border);
+}
+
+.channel {
+  display: grid;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--touch-target);
+  padding: var(--space-3);
+  border-inline-start: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  text-align: start;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-base) var(--motion-ease),
+    border-color var(--motion-base) var(--motion-ease),
+    transform var(--motion-fast) var(--motion-ease);
+}
+
+.channel:active {
+  transform: scale(0.99);
+}
+
+.channels li {
+  animation: rise-in var(--motion-slow) var(--motion-ease) backwards;
+}
+
+.channels li:nth-child(2) { animation-delay: calc(0.5 * var(--motion-stagger)); }
+.channels li:nth-child(3) { animation-delay: var(--motion-stagger); }
+.channels li:nth-child(4) { animation-delay: calc(1.5 * var(--motion-stagger)); }
+.channels li:nth-child(5) { animation-delay: calc(2 * var(--motion-stagger)); }
+.channels li:nth-child(n + 6) { animation-delay: calc(2.5 * var(--motion-stagger)); }
+
+/* The accent bar marks the selected channel, so the background tone is not the only cue. */
+.channel[aria-pressed="true"] {
+  border-inline-start-color: var(--accent);
+  background: var(--glass-fill-strong);
+}
+
+.channelHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.channelMetrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  color: var(--text-secondary);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+}
+
+.channelPrice {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.channelPrice strong {
+  color: var(--text-primary);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  overflow-wrap: anywhere;
+  /* Replays when the value changes (the element is keyed by the price). */
+  animation: value-flash var(--motion-base) var(--motion-ease);
+}
+
+.costBar span {
+  /* Each part grows by its share of the total cost. */
+  flex: 0 0 0;
+  transition: flex-grow var(--motion-slow) var(--motion-ease);
+}
+
+.costBar {
+  display: flex;
+  height: var(--space-2);
+  margin-block: var(--space-3);
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--glass-fill);
+}
+
+.breakdown {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.breakdown div,
+.breakdown dt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.breakdown div {
+  justify-content: space-between;
+}
+
+.breakdown dt span {
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-full);
+}
+
+.filament { background: var(--accent); }
+.energy { background: var(--positive); }
+.depreciation { background: var(--bg-blob-1); }
+.labor { background: var(--warning); }
+.failures { background: var(--negative); }
+.extras { background: var(--text-secondary); }
+
+.simulationChannels {
+  margin-block-start: var(--space-2);
+}
+
+.simulationChannels li {
+  display: grid;
+  gap: var(--space-2);
+  padding-block: var(--space-3);
+  animation: rise-in var(--motion-slow) var(--motion-ease) backwards;
+}
+
+.simulationChannels li + li {
+  border-block-start: 1px solid var(--glass-border);
+}
+
+.simulationChannels h3 {
+  font-weight: 600;
+}
+
+.simulationPills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+/* A grid of StatCells: the cells draw the thin lines between themselves. */
+.simulationMetrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.simulationMetrics dd {
+  overflow-wrap: anywhere;
+}
+
+.loss {
+  color: var(--negative);
+}
+
+.customMaterial input {
+  transition:
+    border-color var(--motion-base) var(--motion-ease),
+    box-shadow var(--motion-base) var(--motion-ease),
+    background-color var(--motion-base) var(--motion-ease);
+}
+
+/* A soft halo follows the focus ring, so the active field is easy to find. */
+.customMaterial input:focus-visible {
+  box-shadow: var(--shadow-focus);
+}
+
+.selectedItemHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.selectedItems {
+  display: grid;
+  gap: var(--space-2);
+  margin-block-start: var(--space-2);
+}
+
+.selectedItem {
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-3);
+  animation: rise-in var(--motion-slow) var(--motion-ease) backwards;
+}
+
+.selectedItem > :last-child {
+  border-block-end: 0;
+}
+
+.customMaterial {
+  display: grid;
+  gap: var(--space-1);
+  padding-block: var(--space-2);
+}
+
+.customMaterial input {
+  min-height: var(--touch-target);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-full);
+  padding-inline: var(--space-3);
+}
+
+.customMaterial input:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+@media screen and (min-width: 1024px) {
+  /* Widens the shared column, so the feedback button and form in the layout follow the two columns. */
+  :global(body):has(.split) {
+    --page-width: var(--content-width-wide);
+  }
+
+  .split {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: start;
+    column-gap: var(--space-5);
+  }
+
+  /* The title and any page-wide notice span both columns. */
+  .split > :not(.fields, .results) {
+    grid-column: 1 / -1;
+  }
+
+  .split > .results {
+    position: sticky;
+    inset-block-start: var(--space-5);
+  }
+}

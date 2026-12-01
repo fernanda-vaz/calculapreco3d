@@ -1,9 +1,9 @@
 'use client';
 
 import { useId } from 'react';
-import { stepInteger } from '../../domain/fieldValues';
+import { stepInteger } from '@/forms/numberInput';
 import { Button } from './Button';
-import styles from './ui.module.css';
+import styles from './fields.module.css';
 
 type StepperProps = {
   label: string;
@@ -23,15 +23,17 @@ export function Stepper({ label, value, onValueChange, min = 0, max = Infinity, 
       <div className={styles.stepper}>
         <Button
           variant="secondary"
+          className={styles.stepButton}
           aria-label={`Diminuir ${label.toLowerCase()}`}
           disabled={disabled || value <= min}
           onClick={() => onValueChange(stepInteger(value, -1, min, max))}
         >
           −
         </Button>
-        <output aria-labelledby={groupId}>{value}</output>
+        <output key={value} aria-labelledby={groupId}>{value}</output>
         <Button
           variant="secondary"
+          className={styles.stepButton}
           aria-label={`Aumentar ${label.toLowerCase()}`}
           disabled={disabled || value >= max}
           onClick={() => onValueChange(stepInteger(value, 1, min, max))}
