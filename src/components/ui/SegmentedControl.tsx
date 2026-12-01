@@ -1,7 +1,7 @@
 'use client';
 
 import { useId } from 'react';
-import styles from './ui.module.css';
+import styles from './fields.module.css';
 
 type SegmentedControlProps = {
   label: string;

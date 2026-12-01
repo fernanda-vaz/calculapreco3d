@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useEffectEvent } from 'react';
-import styles from './ui.module.css';
+import styles from './surfaces.module.css';
 
 type ToastProps = {
   message: string;
