@@ -19,10 +19,14 @@ export function formatPercent(rate: number): string {
 export function parseDecimal(input: string): number | null {
   const text = input.trim();
   const isBrazilianDecimal = /^[+-]?(?:(?:\d+|\d{1,3}(?:\.\d{3})+))?,\d+$/.test(text);
+  // In pt-BR a dot followed by exactly three digits groups thousands: "5.000" is five thousand.
+  const isGroupedInteger = /^[+-]?[1-9]\d{0,2}(?:\.\d{3})+$/.test(text);
   const isDotDecimal = /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(text);
-  if (!isBrazilianDecimal && !isDotDecimal) return null;
+  if (!isBrazilianDecimal && !isGroupedInteger && !isDotDecimal) return null;
 
-  const normalized = isBrazilianDecimal ? text.replace(/\./g, '').replace(',', '.') : text;
+  const normalized = isBrazilianDecimal || isGroupedInteger
+    ? text.replace(/\./g, '').replace(',', '.')
+    : text;
   const value = Number(normalized);
   return Number.isFinite(value) ? value : null;
 }

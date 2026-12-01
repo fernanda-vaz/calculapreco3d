@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { StorageNotice } from '../components/ui/StorageNotice';
+import { TabBar } from '../components/ui/TabBar';
 import '../styles/globals.css';
 
 const geist = Geist({ subsets: ['latin'], variable: '--font-geist' });
@@ -21,6 +22,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <span className="ambient-blob ambient-blob-magenta" />
         </div>
         {children}
+        <TabBar />
         <StorageNotice />
       </body>
     </html>

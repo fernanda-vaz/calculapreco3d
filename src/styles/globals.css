@@ -8,6 +8,8 @@
 
 body {
   min-height: 100dvh;
+  /* Keeps the last content clear of the floating TabBar. */
+  padding-bottom: calc(var(--space-7) + var(--space-6) + env(safe-area-inset-bottom));
   isolation: isolate;
   background: var(--bg-base);
   color: var(--text-primary);
@@ -70,5 +72,11 @@ body {
   .glass {
     background: var(--glass-reduced-transparency);
     backdrop-filter: none;
+  }
+}
+
+@media print {
+  body {
+    padding-bottom: 0;
   }
 }

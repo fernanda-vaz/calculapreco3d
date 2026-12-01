@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { ENERGY_TARIFFS } from '../../domain/energyTariffs';
@@ -116,7 +115,6 @@ export default function ParamsPage() {
     <main className={styles.page}>
       <header className={styles.header}>
         <h1>Parâmetros</h1>
-        <nav aria-label="Atalhos" className={styles.links}><Link href="/">Calcular</Link><Link href="/canais">Canais</Link></nav>
       </header>
       <GlassCard title="Parâmetros de impressão">
         <form onSubmit={save}>
