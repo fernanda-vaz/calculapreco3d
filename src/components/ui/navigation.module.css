@@ -162,13 +162,14 @@
 
 @media screen and (min-width: 1024px) {
   :global(.glass).tabBar {
-    inset: var(--space-5) auto auto max(var(--space-4), env(safe-area-inset-left));
+    /* A bar the height of the screen, with the same margin all around. */
+    inset: var(--space-4) auto var(--space-4) max(var(--space-4), env(safe-area-inset-left));
     width: var(--sidebar-width);
     max-width: none;
-    max-height: calc(100dvh - 2 * var(--space-5));
     margin-inline: 0;
     overflow-y: auto;
     grid-template-columns: minmax(0, 1fr);
+    align-content: start;
     gap: var(--space-2);
     padding: var(--space-2);
     border-radius: var(--radius-lg);
