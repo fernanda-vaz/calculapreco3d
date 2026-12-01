@@ -1,17 +1,16 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { Button } from '../Button';
-import { EmptyState } from '../EmptyState';
-import { GlassCard } from '../GlassCard';
-import { MarginField } from '../MarginField';
-import { MultiSelect } from '../MultiSelect';
-import { NumberField } from '../NumberField';
-import { Pill } from '../Pill';
-import { SegmentedControl } from '../SegmentedControl';
-import { Select } from '../Select';
-import { StatCell } from '../StatCell';
-import { Stepper } from '../Stepper';
-import { Toast } from '../Toast';
+import { Button } from '@/components/ui/Button';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { GlassCard } from '@/components/ui/GlassCard';
+import { MarginField } from '@/features/calculator/MarginField';
+import { NumberField } from '@/components/ui/NumberField';
+import { Pill } from '@/components/ui/Pill';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
+import { Select } from '@/components/ui/Select';
+import { StatCell } from '@/components/ui/StatCell';
+import { Stepper } from '@/components/ui/Stepper';
+import { Toast } from '@/components/ui/Toast';
 
 const ignoreAction = () => undefined;
 const extras = [{ label: 'Ferragens', options: [{ label: 'Ímã', value: 'magnet' }] }];
@@ -37,19 +36,6 @@ describe('base components', () => {
     expect(html).toContain('<optgroup label="Ferragens">');
     expect(html).toContain('aria-describedby="material-error"');
     expect(html).toContain('aria-invalid="true"');
-  });
-
-  it('renders a MultiSelect item with quantity, unit cost and removal controls', () => {
-    const html = renderToStaticMarkup(
-      <MultiSelect label="Materiais extras" options={extras} onItemsChange={ignoreAction}
-        items={[{ value: 'magnet', quantity: '2', unitCost: '1,50' }]} />,
-    );
-    expect(html).toContain('aria-label="Quantidade de Ímã"');
-    expect(html).toContain('value="2"');
-    expect(html).toContain('aria-label="Custo unitário de Ímã"');
-    expect(html).toContain('value="1,50"');
-    expect(html).toContain('aria-label="Remover Ímã"');
-    expect(html).not.toContain('<option value="magnet"');
   });
 
   it('renders a glass card with a heading and decorative brackets', () => {

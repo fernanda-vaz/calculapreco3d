@@ -95,9 +95,20 @@ Receita única do vidro, aplicada pela classe utilitária `.glass`:
 
 Animações respeitam `prefers-reduced-motion`. Valores monetários que mudam fazem transição de 200 ms, sem contagem animada longa.
 
+Movimento (decisão de 01/12/2026), todo em CSS e sem biblioteca de animação:
+
+- **Entrada de tela.** O título desce e os cartões sobem para o lugar em sequência (`--motion-enter` de 520 ms, `--motion-stagger` de 70 ms entre cartões).
+- **Resposta ao toque.** Botões, campos, abas e linhas de canal têm estados de hover, foco (halo `--shadow-focus`) e pressionado com transição de 120 a 200 ms.
+- **Valor que muda.** O preço indicado, os preços por canal e o número do Stepper refazem uma animação curta de 200 ms a cada mudança; a barra de composição do custo anima a largura.
+- **Elementos flutuantes.** O BottomSheet sobe da borda inferior, o Toast e as Pills entram com um leve salto (`--motion-spring`).
+- **Fundo.** As três manchas derivam devagar (`--motion-drift`) e o degradê do cartão de resultado desliza lentamente.
+- Com `prefers-reduced-motion`, todas as durações viram zero e os movimentos contínuos (manchas, degradê, ícone do estado vazio) ficam parados. Na impressão não há animação.
+
 ### 2.4 Tipografia
 
 Fonte Geist para texto e Geist Mono para valores em tabelas, ambas via `next/font`. Todos os números usam `font-variant-numeric: tabular-nums`.
+
+O título de cada tela (`h1`) usa a fonte de display Sora, também via `next/font`, em peso 700, centralizado, com tamanho fluido de 30 a 44 px (`--font-size-page-title`) e degradê de `--text-primary` para `--accent` no texto (classe `.page-title`). (Decisão de 01/12/2026.)
 
 | Estilo | Tamanho / linha | Peso | Uso |
 | --- | --- | --- | --- |
@@ -181,38 +192,40 @@ Nenhuma outra dependência entra sem aprovação. Sem biblioteca de componentes 
 
 ### 3.2 Estrutura de pastas
 
+Estrutura revisada em 01/12/2026, depois do code review: lógica de tela em hooks, uma pasta por funcionalidade e uma camada própria para a conversão de formulários.
+
 ```text
 src/
-  domain/            # regras de negócio puras, sem React e sem I/O
-    types.ts
-    defaults.ts      # parâmetros e canais iniciais (seção 4)
-    cost.ts          # custo da peça
-    printers.ts      # catálogo de impressoras e potências (seção 4.1)
-    energyTariffs.ts # tarifa média de energia por estado (seção 4.1)
-    extras.ts        # catálogo de materiais extras (seção 4.1)
-    pricing.ts       # preço mínimo, indicado e escolha de faixa
-    format.ts        # moeda e percentual em pt-BR
-    __tests__/
-  store/
-    useAppStore.ts   # params, channels, pieces + persist + migrações
-    schema.ts        # schemas Zod do estado salvo
+  domain/        regras de negócio em funções puras, só com números: custo, preço, faixas, catálogos, formatação
+  forms/         conversão entre o que é digitado (texto) e o modelo do domínio; mensagens de campo
+  store/         estado (Zustand + persist), ações, schemas Zod, migração e backup
+  hooks/         hooks compartilhados (useHydrated, useToast, useFocusAfterRender)
   components/
-    ui/              # GlassCard, NumberField, Stepper, Pill...
-    calculator/      # PriceHero, ChannelCard, CostBreakdownBar
-  app/
-    layout.tsx       # fundo com manchas, TabBar
-    page.tsx         # Calcular
-    pecas/page.tsx
-    canais/page.tsx
-    parametros/page.tsx
-    relatorio/page.tsx  # layout de impressão (seção 2.7)
-  styles/
-    tokens.css       # variáveis da seção 2
-    globals.css
-AGENTS.md            # instruções permanentes para o Codex
+    ui/          componentes base, sem regra de negócio (Button, GlassCard, NumberField, Select, TabBar, BottomSheet…)
+    layout/      casca de página (PageShell), avisos e leitura do estado salvo
+  features/      uma pasta por funcionalidade, com componentes, hook da tela, estilos e testes
+    calculator/  tela Calcular (usePieceDraft, PriceHero, ChannelCard, ExtrasPicker, simulação)
+    pieces/      tela Peças
+    channels/    tela Canais e editor de faixas
+    settings/    tela Parâmetros (useParamsForm) e backup
+    report/      relatório para impressão
+    feedback/    botão e formulário de feedback (useFeedbackForm)
+  app/           rotas do App Router; cada page.tsx só monta a tela da funcionalidade
+  styles/        tokens.css, globals.css, print.css
 ```
 
-A regra de dependência é de mão única: `app` e `components` importam de `store` e `domain`; `store` importa de `domain`; `domain` não importa de ninguém. Todo cálculo vive em `domain`; componente nenhum faz conta.
+A dependência é de mão única:
+
+```text
+app  →  features  →  components / hooks  →  store / forms  →  domain
+```
+
+- `domain` não importa React, store nem nada de fora da pasta.
+- `forms` importa só de `domain`; `store` importa de `domain`.
+- Componentes de `components/ui` não importam de `features`.
+- Imports entre pastas usam o alias `@/` (por exemplo `@/domain/pricing`).
+
+Todo cálculo fica em `src/domain`; componente não faz conta. A lógica de cada tela fica em um hook (`usePieceDraft`, `useParamsForm`, `useFeedbackForm`) e o componente só monta a interface.
 
 ### 3.3 Modelo de dados
 
@@ -326,6 +339,8 @@ type PieceExtra = {
 ### 3.4 Persistência e deploy
 
 - O estado salvo fica na chave `preco3d:v1` e carrega um campo `version`. Mudança de formato exige função de migração e teste.
+- Configuração (parâmetros e canais) é salva no navegador assim que cada valor válido é alterado, sem botão de salvar. Valor inválido mostra erro no campo e não substitui o último valor válido. (Decisão de 01/12/2026.)
+- Os dados da peça na tela Calcular nunca ficam guardados entre uma peça e outra: o botão "Nova peça" limpa só esses campos (nome, tempo, peso, trocas, pós-processamento, filamento da peça, lucro desejado, que volta a 30%, e materiais extras), e sair da tela Calcular e voltar também recomeça a peça vazia. Peças salvas continuam na tela Peças. (Decisão de 01/12/2026.)
 - Dado salvo que não passa no schema Zod é descartado e o app volta aos valores padrão, com aviso em `Toast`.
 - A tela Parâmetros exporta e importa um arquivo JSON com tudo. É o backup e a forma de levar os dados do computador para o celular na v1.
 - Valores monetários são calculados sem arredondar e arredondados para 2 casas apenas na exibição, como na planilha.

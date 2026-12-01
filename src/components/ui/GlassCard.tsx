@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import styles from './ui.module.css';
+import styles from './surfaces.module.css';
 
 type GlassCardProps = {
   title?: string;

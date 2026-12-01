@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { draftFromPiece, evaluatePiece } from '../calculator';
-import { CHANNEL_FEES_REFERENCE_DATE, DEFAULT_CHANNELS, DEFAULT_PARAMS } from '../defaults';
-import { formatDecimal, formatIsoDate, formatLongDate } from '../format';
-import { PRINTERS } from '../printers';
-import { buildPriceReport, isSavedPieceCurrent } from '../report';
-import type { Params, Piece } from '../types';
+import { quotePiece } from '@/domain/calculator';
+import { CHANNEL_FEES_REFERENCE_DATE, DEFAULT_CHANNELS, DEFAULT_PARAMS } from '@/domain/defaults';
+import { formatDecimal, formatIsoDate, formatLongDate } from '@/domain/format';
+import { buildPriceReport, isSavedPieceCurrent } from '@/domain/report';
+import type { Params, Piece } from '@/domain/types';
 
 // Spreadsheet parameters of section 4.6.
 const params: Params = {
@@ -37,13 +36,13 @@ const topper: Piece = {
 const cube: Piece = { ...topper, id: 'cube', name: 'Cubo infinito mini', printHours: 0.5, netWeightG: 8.8, colorSwaps: 0, postProcessMin: 2 };
 
 describe('buildPriceReport', () => {
-  it('shows the Topper de bolo with the default channels exactly as evaluatePiece does', () => {
+  it('shows the Topper de bolo with the default channels exactly as quotePiece does', () => {
     const report = buildPriceReport({ params, channels: DEFAULT_CHANNELS, pieces: [topper] });
     expect(report.missingParams).toBe(false);
     expect(report.pieces).toHaveLength(1);
 
     const [entry] = report.pieces;
-    expect(entry.result).toEqual(evaluatePiece(draftFromPiece(topper), params, PRINTERS, DEFAULT_CHANNELS));
+    expect(entry.result).toEqual(quotePiece(topper, params, DEFAULT_CHANNELS));
     expect(entry.featured?.channel.id).toBe('mercado-livre-classico');
     expect(entry.featured?.indicated).toMatchObject({ status: 'available', price: 39.9 });
     expect(entry.featured?.minimum).toMatchObject({ status: 'available', price: 29.9 });
@@ -56,7 +55,7 @@ describe('buildPriceReport', () => {
   it('prices every piece with the current tax of the parameters, not the one recorded in the piece', () => {
     const saved = { ...topper, taxRate: 0.06, preferredChannelId: 'canal-removido' };
     const untaxed = buildPriceReport({ params, channels: DEFAULT_CHANNELS, pieces: [saved] });
-    expect(untaxed.pieces[0].result).toEqual(evaluatePiece(draftFromPiece(topper), params, PRINTERS, DEFAULT_CHANNELS));
+    expect(untaxed.pieces[0].result).toEqual(quotePiece(topper, params, DEFAULT_CHANNELS));
     expect(untaxed.pieces[0].featured?.channel.id).toBe(DEFAULT_CHANNELS[0].id);
     expect(untaxed.taxNotConsidered).toBe(true);
 

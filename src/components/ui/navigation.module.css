@@ -66,13 +66,27 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-1);
-  min-height: 44px;
+  min-height: var(--touch-target);
   padding-block: var(--space-1);
   border-radius: var(--radius-full);
   color: var(--text-secondary);
   font-size: var(--font-size-caption);
   line-height: var(--line-height-caption);
   text-align: center;
+  transition:
+    color var(--motion-base) var(--motion-ease),
+    background-color var(--motion-base) var(--motion-ease);
+}
+
+@media (hover: hover) {
+  .tabLink:hover:not([aria-current="page"]) {
+    color: var(--text-primary);
+    background: var(--glass-fill);
+  }
+
+  .tabLink:hover:not([aria-current="page"]) .tabIcon {
+    transform: translateY(-2px);
+  }
 }
 
 .tabLink[aria-current="page"] {
@@ -87,12 +101,44 @@
   height: var(--space-6);
   border-radius: var(--radius-full);
   font-size: var(--font-size-title);
-  transition: background-color var(--motion-fast) var(--motion-ease), color var(--motion-fast) var(--motion-ease);
+  transition:
+    background-color var(--motion-base) var(--motion-ease),
+    color var(--motion-base) var(--motion-ease),
+    transform var(--motion-base) var(--motion-spring);
 }
 
 .tabLink[aria-current="page"] .tabIcon {
   background: var(--text-primary);
   color: var(--bg-base);
+  /* The circle pops when the tab becomes the current one. */
+  animation: tab-pop var(--motion-slow) var(--motion-spring);
+}
+
+.tabLink:active .tabIcon {
+  transform: scale(0.88);
+}
+
+@keyframes tab-pop {
+  from { transform: scale(0.6); }
+}
+
+@keyframes sheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+
+@keyframes backdrop-in {
+  from { opacity: 0; }
+}
+
+.sheet[open] .sheetSurface {
+  animation: sheet-up var(--motion-slow) var(--motion-ease);
+}
+
+.sheet[open]::backdrop {
+  animation: backdrop-in var(--motion-slow) var(--motion-ease);
 }
 
 .tabLink[aria-current="page"]:not(:has(.tabIcon))::after {
@@ -110,19 +156,20 @@
 }
 
 .tabLink:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
 }
 
 @media screen and (min-width: 1024px) {
   :global(.glass).tabBar {
-    inset: var(--space-5) auto auto max(var(--space-4), env(safe-area-inset-left));
+    /* A bar the height of the screen, with the same margin all around. */
+    inset: var(--space-4) auto var(--space-4) max(var(--space-4), env(safe-area-inset-left));
     width: var(--sidebar-width);
     max-width: none;
-    max-height: calc(100dvh - 2 * var(--space-5));
     margin-inline: 0;
     overflow-y: auto;
     grid-template-columns: minmax(0, 1fr);
+    align-content: start;
     gap: var(--space-2);
     padding: var(--space-2);
     border-radius: var(--radius-lg);
