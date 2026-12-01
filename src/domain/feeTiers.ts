@@ -1,3 +1,4 @@
+import { formatBRL } from './format';
 import type { FeeTier } from './types';
 
 function toCents(price: number): number | null {
@@ -25,4 +26,9 @@ export function areFeeTiersContinuous(tiers: readonly FeeTier[]): boolean {
   }
 
   return expectedMin === null;
+}
+
+export function formatFeeTierRange({ minPrice, maxPrice }: FeeTier): string {
+  if (maxPrice === null) return minPrice === 0 ? 'Qualquer preço' : `A partir de ${formatBRL(minPrice)}`;
+  return minPrice === 0 ? `Até ${formatBRL(maxPrice)}` : `${formatBRL(minPrice)} a ${formatBRL(maxPrice)}`;
 }

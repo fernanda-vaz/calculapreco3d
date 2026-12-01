@@ -77,6 +77,7 @@ export function Calculator() {
       <header className={styles.header}>
         <h1>Calcula preço 3D</h1>
         <nav aria-label="Atalhos" className={styles.links}>
+          <Link href="/canais">Canais</Link>
           <Link href="/parametros">Parâmetros</Link>
           <Link href="/styleguide">Guia de estilos</Link>
         </nav>
