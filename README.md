@@ -54,9 +54,9 @@ O `build` grava uma página por rota em `out/` (`index.html`, `pecas.html`, `can
 
 | Variável | Uso |
 | --- | --- |
-| `NEXT_PUBLIC_FORMSPARK_FORM_ID` | ID do formulário no Formspark. O feedback é enviado por `fetch` para `https://submit-form.com/<id>`, sem SDK |
+| `NEXT_FORMSPARK_FORM_ID` | ID do formulário no Formspark. O feedback é enviado por `fetch` para `https://submit-form.com/<id>`, sem SDK |
 
-Para desenvolver, crie um arquivo `.env.local` (ignorado pelo Git) com `NEXT_PUBLIC_FORMSPARK_FORM_ID=seu-id`. O valor é lido no build. Sem a variável o app funciona normalmente; só o formulário de feedback avisa que o envio não está disponível e não faz requisição.
+Para desenvolver, crie um arquivo `.env.local` (ignorado pelo Git) com `NEXT_FORMSPARK_FORM_ID=seu-id`. O valor é lido no build. Sem a variável o app funciona normalmente; só o formulário de feedback avisa que o envio não está disponível e não faz requisição.
 
 ## Estrutura de pastas
 
@@ -104,7 +104,7 @@ Todo cálculo fica em `src/domain`; componente não faz conta. A lógica de cada
 
 ## Deploy
 
-O site é estático (`out/`). O plano (seção 3.4 do planejamento) é o repositório no GitHub ligado à Vercel com o preset Next.js, sem configuração extra, e com `NEXT_PUBLIC_FORMSPARK_FORM_ID` cadastrada no projeto da Vercel. Este repositório não tem arquivo de configuração da Vercel.
+O site é estático (`out/`). O plano (seção 3.4 do planejamento) é o repositório no GitHub ligado à Vercel com o preset Next.js, sem configuração extra, e com `NEXT_FORMSPARK_FORM_ID` cadastrada no projeto da Vercel. Este repositório não tem arquivo de configuração da Vercel.
 
 ## Acessibilidade
 

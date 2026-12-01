@@ -3,7 +3,7 @@
 - Leia docs/planejamento.md antes de qualquer tarefa. Ele é a fonte da verdade.
 - Stack fechada: Next.js (App Router, output export), TypeScript strict, Tailwind v4,
   Zustand, Zod, Vitest, @phosphor-icons/react. Não adicione dependências sem pedir.
-- Formspark: envie por fetch para https://submit-form.com/ + NEXT_PUBLIC_FORMSPARK_FORM_ID,
+- Formspark: envie por fetch para https://submit-form.com/ + NEXT_FORMSPARK_FORM_ID,
   sem SDK. Guia para agentes: https://documentation.formspark.io/skills/formspark/SKILL.md
 - Todo cálculo fica em src/domain, em funções puras. Componentes não fazem conta.
 - src/domain não importa React, store nem nada de fora da pasta.

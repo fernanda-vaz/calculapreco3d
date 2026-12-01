@@ -346,7 +346,7 @@ type PieceExtra = {
 - Valores monetários são calculados sem arredondar e arredondados para 2 casas apenas na exibição, como na planilha.
 - Deploy: repositório no GitHub ligado à Vercel, preset Next.js, sem configuração extra. Cada pull request gera um preview para conferir no celular.
 
-* O feedback é enviado do navegador por `fetch`, em POST com JSON e cabeçalho `Accept: application/json`, para `https://submit-form.com/<id-do-formulário>`, [como descreve a documentação do Formspark](https://documentation.formspark.io/examples/ajax.html). O ID vem de `NEXT_PUBLIC_FORMSPARK_FORM_ID`, cadastrada na Vercel. Um campo oculto `_gotcha` serve de armadilha contra spam. Não há SDK nem dependência nova.
+* O feedback é enviado do navegador por `fetch`, em POST com JSON e cabeçalho `Accept: application/json`, para `https://submit-form.com/<id-do-formulário>`, [como descreve a documentação do Formspark](https://documentation.formspark.io/examples/ajax.html). O ID vem de `NEXT_FORMSPARK_FORM_ID`, cadastrada na Vercel e incluída no bundle estático pelo `next.config.ts`. Um campo oculto `_gotcha` serve de armadilha contra spam. Não há SDK nem dependência nova.
 * O relatório impresso é gerado no navegador a partir do estado salvo, com folha de estilo `@media print`; nada é enviado a servidor.
 
 ## 4. Regras de negócio
@@ -598,7 +598,7 @@ Conteúdo inicial do `AGENTS.md`:
 - Leia docs/planejamento.md antes de qualquer tarefa. Ele é a fonte da verdade.
 - Stack fechada: Next.js (App Router, output export), TypeScript strict, Tailwind v4,
   Zustand, Zod, Vitest, @phosphor-icons/react. Não adicione dependências sem pedir.
-- Formspark: envie por fetch para https://submit-form.com/ + NEXT_PUBLIC_FORMSPARK_FORM_ID,
+- Formspark: envie por fetch para https://submit-form.com/ + NEXT_FORMSPARK_FORM_ID,
   sem SDK. Guia para agentes: https://documentation.formspark.io/skills/formspark/SKILL.md
 - Todo cálculo fica em src/domain, em funções puras. Componentes não fazem conta.
 - src/domain não importa React, store nem nada de fora da pasta.
@@ -616,7 +616,7 @@ Conteúdo inicial do `AGENTS.md`:
 | ID | Tarefa | Critério de aceite |
 | --- | --- | --- |
 | T01 | Criar o projeto Next.js com TypeScript strict, Tailwind v4, ESLint, Vitest e os scripts `lint`, `typecheck`, `test`, `build`; adicionar `AGENTS.md` e `docs/planejamento.md` | Os quatro scripts passam; `next build` gera a pasta `out` |
-| T02 | Conectar o repositório à Vercel e cadastrar NEXT\_PUBLIC\_FORMSPARK\_FORM\_ID com o ID do seu formulário (feito por você, não pelo Codex) | Push na branch principal publica; pull request gera preview |
+| T02 | Conectar o repositório à Vercel e cadastrar NEXT\_FORMSPARK\_FORM\_ID com o ID do seu formulário (feito por você, não pelo Codex) | Push na branch principal publica; pull request gera preview |
 
 ### 5.3 Fase 1, domínio
 
@@ -684,4 +684,4 @@ As nove decisões que estavam abertas foram fechadas por você em 30/11/2026. Re
 - [ ] **Categoria no Mercado Livre.** Os 12% e 17% são o meio das faixas oficiais. Confira o percentual da sua categoria no simulador de custos da sua conta e ajuste na tela Canais.
 - [ ] **Envio no Mercado Livre.** O valor fixo assume pacote de até 0,3 kg por Coleta, Agência ou Full, com reputação verde. Se você usa Flex, envio próprio ou pacotes maiores, os valores mudam.
 - [ ] **Aprovação visual.** Paleta e layout do relatório são aprovados por você no preview (T10 e T19).
-- [ ] **ID do Formspark.** Cadastrar `NEXT_PUBLIC_FORMSPARK_FORM_ID` na Vercel (T02).
+- [ ] **ID do Formspark.** Cadastrar `NEXT_FORMSPARK_FORM_ID` na Vercel (T02).

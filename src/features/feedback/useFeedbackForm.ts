@@ -48,7 +48,7 @@ export function useFeedbackForm() {
     // A filled trap means a bot: look successful without sending anything.
     if (honeypot.current?.value) return finish();
 
-    const endpoint = feedbackEndpoint(process.env.NEXT_PUBLIC_FORMSPARK_FORM_ID);
+    const endpoint = feedbackEndpoint(process.env.NEXT_FORMSPARK_FORM_ID);
     if (!endpoint) return setFailure(NOT_CONFIGURED);
 
     setSending(true);

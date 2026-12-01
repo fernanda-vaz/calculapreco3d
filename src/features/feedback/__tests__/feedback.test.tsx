@@ -30,7 +30,7 @@ function submit() {
 beforeEach(() => {
   fetchMock.mockReset();
   vi.stubGlobal('fetch', fetchMock);
-  vi.stubEnv('NEXT_PUBLIC_FORMSPARK_FORM_ID', FORM_ID);
+  vi.stubEnv('NEXT_FORMSPARK_FORM_ID', FORM_ID);
 });
 
 afterEach(() => {
@@ -202,7 +202,7 @@ describe('FeedbackForm', () => {
   });
 
   it('fails clearly, without a request, when the form id is not configured', () => {
-    vi.stubEnv('NEXT_PUBLIC_FORMSPARK_FORM_ID', '');
+    vi.stubEnv('NEXT_FORMSPARK_FORM_ID', '');
     render(<FeedbackForm />);
     fireEvent.change(messageField(), { target: { value: MESSAGE } });
     submit();
