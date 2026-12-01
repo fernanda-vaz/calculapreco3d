@@ -1,0 +1,227 @@
+.select,
+.numberInput,
+.segments {
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-full);
+}
+
+.select,
+.numberInput input,
+.segment span {
+  min-height: var(--touch-target);
+}
+
+.select {
+  padding-inline: var(--space-4);
+}
+
+/* Hover only where a pointer can hover, so a tap does not leave the state stuck. */
+@media (hover: hover) {
+  .numberInput:hover:not(:has(input:disabled), [data-invalid]),
+  .select:hover:not(:disabled, [aria-invalid="true"]) {
+    border-color: var(--glass-highlight);
+  }
+
+  .segment:hover:not(:has(input:disabled, input:checked)) span {
+    background: var(--glass-fill);
+  }
+}
+
+.select:disabled,
+.numberInput:has(input:disabled),
+.segment:has(input:disabled) {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.select:focus-visible,
+.numberInput:has(input:focus-visible),
+.segment input:focus-visible + span {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.select[aria-invalid="true"],
+.numberInput[data-invalid],
+.segments[data-invalid] {
+  border-color: var(--negative);
+}
+
+@keyframes value-pop {
+  from {
+    opacity: 0.4;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes note-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--space-1)));
+  }
+}
+
+.hint,
+.unit {
+  color: var(--text-secondary);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+}
+
+.error {
+  color: var(--negative);
+}
+
+.field {
+  padding-block: var(--space-2);
+  border-block-end: 1px solid var(--glass-border);
+}
+
+.fieldRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.numberInput {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: 55%;
+  width: 10rem;
+  padding-inline: var(--space-3);
+  background: var(--glass-tint);
+}
+
+.numberInput,
+.select {
+  transition:
+    border-color var(--motion-base) var(--motion-ease),
+    box-shadow var(--motion-base) var(--motion-ease),
+    background-color var(--motion-base) var(--motion-ease);
+}
+
+.numberInput input {
+  min-width: 0;
+  width: 100%;
+  text-align: end;
+}
+
+.numberInput input:focus-visible {
+  outline: none;
+}
+
+.numberInput:has(input:focus-visible):not([data-invalid]) {
+  border-color: var(--accent);
+}
+
+/* A soft halo follows the focus ring, so the active field is easy to find. */
+.numberInput:has(input:focus-visible),
+.select:focus-visible {
+  box-shadow: var(--shadow-focus);
+}
+
+.unit {
+  white-space: nowrap;
+}
+
+.hint,
+.error {
+  margin-top: var(--space-1);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+}
+
+.error {
+  animation: note-in var(--motion-base) var(--motion-ease) backwards;
+}
+
+.selectControl {
+  position: relative;
+  max-width: 55%;
+  min-width: 0;
+}
+
+.selectControl::after {
+  position: absolute;
+  inset-inline-end: var(--space-4);
+  top: 50%;
+  width: var(--space-2);
+  height: var(--space-2);
+  border-block-end: 2px solid var(--text-secondary);
+  border-inline-end: 2px solid var(--text-secondary);
+  transform: translateY(-75%) rotate(45deg);
+  pointer-events: none;
+  content: '';
+}
+
+.select {
+  width: 100%;
+  appearance: none;
+  padding-inline-end: var(--space-6);
+  background: var(--glass-fallback);
+  color: var(--text-primary);
+  color-scheme: dark;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.stepper .stepButton {
+  min-width: var(--touch-target);
+  padding-inline: var(--space-2);
+}
+
+.stepper output {
+  display: inline-block;
+  min-width: 2ch;
+  text-align: center;
+  /* Replays each time the number changes (the element is keyed by its value). */
+  animation: value-pop var(--motion-base) var(--motion-spring);
+}
+
+.segmentedField legend {
+  margin-bottom: var(--space-2);
+}
+
+.segments {
+  display: flex;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  background: var(--glass-tint);
+}
+
+.segment {
+  position: relative;
+  /* Width follows the label, so a longer option does not break mid-word on narrow screens. */
+  flex: 1 1 auto;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.segment span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-block-end: 2px solid var(--glass-tint);
+  border-radius: var(--radius-full);
+  padding-inline: var(--space-2);
+  text-align: center;
+  overflow-wrap: anywhere;
+  transition:
+    background-color var(--motion-base) var(--motion-ease),
+    border-color var(--motion-base) var(--motion-ease);
+}
+
+.segment input:checked + span {
+  background: var(--glass-fill-strong);
+  border-block-end-color: var(--accent);
+}
+
+.segment:active:not(:has(input:disabled)) span {
+  background: var(--glass-fill-strong);
+}

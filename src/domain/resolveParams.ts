@@ -1,6 +1,7 @@
+import { CUSTOM_PRINTER_ID, PRINTERS } from './printers';
 import type { Params, Printer, ResolvedParams } from './types';
 
-type MissingParam = keyof Pick<
+export type MissingParam = keyof Pick<
   Params,
   | 'energyPricePerKwh'
   | 'printerId'
@@ -14,7 +15,7 @@ type MissingParam = keyof Pick<
 
 export function resolveParams(
   params: Params,
-  printers: readonly Printer[],
+  printers: readonly Printer[] = PRINTERS,
 ): ResolvedParams | MissingParam[] {
   const {
     energyPricePerKwh,
@@ -27,14 +28,14 @@ export function resolveParams(
     laborRatePerHour,
     failureRate,
   } = params;
-  const printerPowerW = printerId === 'outra'
+  const printerPowerW = printerId === CUSTOM_PRINTER_ID
     ? customPowerW ?? undefined
     : printers.find((printer) => printer.id === printerId)?.avgPowerW;
 
   const missing: MissingParam[] = [];
   if (energyPricePerKwh === null) missing.push('energyPricePerKwh');
   if (printerPowerW === undefined || !Number.isFinite(printerPowerW) || printerPowerW <= 0) {
-    missing.push(printerId === 'outra' ? 'customPowerW' : 'printerId');
+    missing.push(printerId === CUSTOM_PRINTER_ID ? 'customPowerW' : 'printerId');
   }
   if (printerCost === null) missing.push('printerCost');
   if (printerLifeHours === null || !Number.isFinite(printerLifeHours) || printerLifeHours <= 0) {

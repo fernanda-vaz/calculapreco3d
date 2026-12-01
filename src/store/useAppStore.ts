@@ -3,9 +3,10 @@
 import { useStore } from 'zustand';
 import { persist, type PersistStorage } from 'zustand/middleware';
 import { createStore } from 'zustand/vanilla';
-import { DEFAULT_CHANNELS, DEFAULT_PARAMS } from '../domain/defaults';
-import type { Channel, Params, Piece } from '../domain/types';
-import { migrateSavedState, savedStateSchema, STORAGE_VERSION, type SavedState } from './schema';
+import { DEFAULT_CHANNELS, DEFAULT_PARAMS } from '@/domain/defaults';
+import type { Channel, Params, Piece } from '@/domain/types';
+import { createId } from './ids';
+import { migrateSavedState, pieceSchema, savedStateSchema, STORAGE_VERSION, type SavedState } from './schema';
 
 export const STORAGE_KEY = 'preco3d:v1';
 const corrupted = Symbol('corrupted saved state');
@@ -13,11 +14,22 @@ const unavailable = Symbol('unavailable storage');
 
 type BrowserStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
+/** Why the saved data could not be used; the text shown to the user lives in the interface. */
+export type StorageWarning = 'unavailable' | 'corrupted';
+
+/** A piece as the screens hand it over: the store assigns the ID and the save time. */
+export type PieceToSave = Omit<Piece, 'id' | 'updatedAt'> & { id?: string };
+
 type AppState = SavedState & {
-  storageWarning: string | null;
+  storageWarning: StorageWarning | null;
   updateParams: (changes: Partial<Params>) => void;
-  setChannels: (channels: Channel[]) => void;
-  setPieces: (pieces: Piece[]) => void;
+  /** Adds the channel, or replaces the one with the same ID. */
+  saveChannel: (channel: Channel) => void;
+  toggleChannel: (id: string) => void;
+  /** Adds the piece, or replaces the one with the same ID. Returns null when the piece is not valid. */
+  savePiece: (piece: PieceToSave) => Piece | null;
+  duplicatePiece: (id: string) => Piece | null;
+  deletePiece: (id: string) => void;
   replaceSavedState: (state: SavedState) => void;
   dismissStorageWarning: () => void;
 };
@@ -79,12 +91,45 @@ export function createAppStore(getStorage: () => BrowserStorage | undefined = br
   const storage = createStorage(getStorage);
 
   return createStore<AppState>()(persist<AppState, [], [], unknown>(
-    (set) => ({
+    (set, get) => ({
       ...defaults(),
       storageWarning: null,
       updateParams: (changes) => set(({ params }) => ({ params: { ...params, ...changes } })),
-      setChannels: (channels) => set({ channels }),
-      setPieces: (pieces) => set({ pieces }),
+      saveChannel: (channel) => set(({ channels }) => ({
+        channels: channels.some(({ id }) => id === channel.id)
+          ? channels.map((current) => current.id === channel.id ? channel : current)
+          : [...channels, channel],
+      })),
+      toggleChannel: (id) => set(({ channels }) => ({
+        channels: channels.map((channel) => channel.id === id ? { ...channel, enabled: !channel.enabled } : channel),
+      })),
+      savePiece: (piece) => {
+        const saved = pieceSchema.safeParse({
+          ...piece,
+          id: piece.id ?? createId(),
+          updatedAt: new Date().toISOString(),
+        });
+        if (!saved.success) return null;
+
+        set(({ pieces }) => ({
+          pieces: pieces.some(({ id }) => id === saved.data.id)
+            ? pieces.map((current) => current.id === saved.data.id ? saved.data : current)
+            : [saved.data, ...pieces],
+        }));
+        return saved.data;
+      },
+      duplicatePiece: (id) => {
+        const original = get().pieces.find((piece) => piece.id === id);
+        if (!original) return null;
+
+        return get().savePiece({
+          ...original,
+          id: undefined,
+          name: `${original.name} (cópia)`,
+          extras: original.extras.map((extra) => ({ ...extra })),
+        });
+      },
+      deletePiece: (id) => set(({ pieces }) => ({ pieces: pieces.filter((piece) => piece.id !== id) })),
       replaceSavedState: ({ params, channels, pieces }) => set({ params, channels, pieces, storageWarning: null }),
       dismissStorageWarning: () => set({ storageWarning: null }),
     }),
@@ -104,7 +149,7 @@ export function createAppStore(getStorage: () => BrowserStorage | undefined = br
       merge(saved, current) {
         if (saved === undefined) return current;
         if (saved === unavailable) {
-          return { ...current, storageWarning: 'O armazenamento do navegador está indisponível.' };
+          return { ...current, storageWarning: 'unavailable' };
         }
 
         const parsed = savedStateSchema.safeParse(saved);
@@ -114,7 +159,7 @@ export function createAppStore(getStorage: () => BrowserStorage | undefined = br
         return {
           ...current,
           ...defaults(),
-          storageWarning: 'Os dados salvos estavam corrompidos. Os valores padrão foram restaurados.',
+          storageWarning: 'corrupted',
         };
       },
     },

@@ -23,9 +23,16 @@
   --text-muted: rgb(245 247 255 / 0.52);
   --accent: #7ce7f2;
   --accent-on: #06222a;
+  --accent-glow: rgb(124 231 242 / 0.22);
   --positive: #5ee6a8;
   --warning: #ffc861;
   --negative: #ff7d8a;
+
+  /* Printed report (section 2.7): paper has its own colors, independent of the dark theme. */
+  --print-surface: #fff;
+  --print-text: #14182b;
+  --print-muted: #5b6178;
+  --print-rule: #d9dce8;
 
   --blur-sm: 12px;
   --blur-md: 24px;
@@ -36,6 +43,11 @@
   --radius-full: 999px;
   --shadow-glass: 0 8px 32px rgb(0 0 0 / 0.28);
   --shadow-glass-highlight: inset 0 1px 0 var(--glass-highlight);
+  --shadow-focus: 0 0 0 4px var(--accent-glow);
+  /* Visible focus of every interactive element (section 2.5). */
+  --focus-ring: 2px solid var(--accent);
+  --focus-ring-offset: 2px;
+  --shadow-lift: 0 12px 28px rgb(0 0 0 / 0.32);
 
   --space-1: 4px;
   --space-2: 8px;
@@ -45,10 +57,39 @@
   --space-6: 32px;
   --space-7: 48px;
 
+  --sidebar-width: 96px;
+  /* Smallest size of anything that can be tapped (section 2.1). */
+  --touch-target: 44px;
+  /* Space the floating TabBar takes at the bottom of the screen; zero when it becomes the sidebar. */
+  --tabbar-clearance: calc(var(--space-7) + var(--space-6) + env(safe-area-inset-bottom));
+  /* Width of the page column. --page-width is what the layout uses; a page may widen it. */
+  --content-width: 42rem;
+  --content-width-report: 56rem;
+  --content-width-wide: 72rem;
+  --page-width: var(--content-width);
+
   --motion-fast: 120ms;
   --motion-base: 200ms;
+  --motion-slow: 360ms;
+  /* Entrance of cards and titles when a screen opens. */
+  --motion-enter: 520ms;
+  /* Delay between one card and the next in an entrance. */
+  --motion-stagger: 70ms;
+  /* One leg of the slow drift of the background blobs. */
+  --motion-drift: 26s;
+  /* Slow slide of the result card gradient and float of the empty-state icon. */
+  --motion-sheen: 9s;
+  --motion-float: 2.4s;
   --motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Slight overshoot for elements that pop in. */
+  --motion-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* Distance an element travels when it rises into place. */
+  --motion-rise: var(--space-4);
 
+  /* Page title, in the display font. */
+  --font-size-page-title: clamp(30px, 5vw + 12px, 44px);
+  --line-height-page-title: 1.1;
+  --tracking-page-title: -0.02em;
   --font-size-display: 48px;
   --line-height-display: 52px;
   --font-size-headline: 28px;
@@ -68,5 +109,9 @@
   :root {
     --motion-fast: 0ms;
     --motion-base: 0ms;
+    --motion-slow: 0ms;
+    --motion-enter: 0ms;
+    --motion-stagger: 0ms;
+    --motion-rise: 0px;
   }
 }

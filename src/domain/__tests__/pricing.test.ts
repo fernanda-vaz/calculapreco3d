@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { computeCost } from '../cost';
-import { DEFAULT_CHANNELS } from '../defaults';
-import { priceForChannel, profitAt, roundCommercialPrice } from '../pricing';
-import type { Channel, ResolvedParams } from '../types';
+import { computeCost } from '@/domain/cost';
+import { DEFAULT_CHANNELS } from '@/domain/defaults';
+import { priceForChannel, profitAt, roundCommercialPrice } from '@/domain/pricing';
+import type { Channel, ResolvedParams } from '@/domain/types';
 
 const spreadsheetParams: ResolvedParams = {
   energyPricePerKwh: 0.8,

@@ -6,15 +6,11 @@
 
 .intro {
   display: grid;
+  justify-items: center;
   gap: var(--space-3);
   margin-block-end: var(--space-6);
 }
 
-.intro h1 {
-  font-size: var(--font-size-headline);
-  line-height: var(--line-height-headline);
-  font-weight: 600;
-}
 
 .index,
 .pills {
@@ -26,7 +22,7 @@
 .index a {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-height: var(--touch-target);
   padding-inline: var(--space-3);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-full);
@@ -34,8 +30,8 @@
 }
 
 .index a:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
 }
 
 .section {
@@ -158,16 +154,6 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   margin-block-end: var(--space-3);
-}
-
-.notice {
-  position: fixed;
-  z-index: 2;
-  inset: auto var(--space-4) max(var(--space-4), env(safe-area-inset-bottom));
-  width: fit-content;
-  max-width: calc(100% - 2 * var(--space-4));
-  margin-inline: auto;
-  pointer-events: none;
 }
 
 .sheetAction {

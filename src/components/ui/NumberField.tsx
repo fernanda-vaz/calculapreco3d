@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, type ComponentPropsWithoutRef } from 'react';
-import styles from './ui.module.css';
+import styles from './fields.module.css';
 
 type NumberFieldProps = Omit<ComponentPropsWithoutRef<'input'>, 'type' | 'children'> & {
   label: string;
@@ -39,7 +39,8 @@ export function NumberField({
         </div>
       </div>
       {hint && <p className={styles.hint} id={hintId}>{hint}</p>}
-      {error && <p className={styles.error} id={errorId}>{error}</p>}
+{/* Always in the tree, so an error that appears while typing is announced. */}
+      <div aria-live="polite">{error && <p className={styles.error} id={errorId}>{error}</p>}</div>
     </div>
   );
 }

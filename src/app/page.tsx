@@ -1,5 +1,7 @@
-import { Calculator } from '../components/calculator/Calculator';
+import { Suspense } from 'react';
+import { Calculator } from '@/features/calculator/Calculator';
+import { CalculatorRoute } from '@/features/calculator/CalculatorRoute';
 
 export default function HomePage() {
-  return <Calculator />;
+  return <Suspense fallback={<Calculator />}><CalculatorRoute /></Suspense>;
 }

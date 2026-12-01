@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatBRL, formatPercent, parseDecimal } from '../format';
+import { formatBRL, formatIsoMonth, formatPercent, formatSignedBRL, parseDecimal } from '@/domain/format';
 
 describe('formatBRL', () => {
   it.each([
@@ -25,7 +25,13 @@ describe('parseDecimal', () => {
   it.each([
     ['1,5', 1.5],
     ['1.5', 1.5],
-    ['1.234', 1.234],
+    ['1.234', 1234],
+    ['5.000', 5000],
+    ['4.249', 4249],
+    ['1.234.567', 1234567],
+    ['0.125', 0.125],
+    ['1.2345', 1.2345],
+    ['12.50', 12.5],
     ['  -1.234,56  ', -1234.56],
     [',5', 0.5],
     ['0', 0],
@@ -37,4 +43,21 @@ describe('parseDecimal', () => {
     'rejects %j',
     (input) => expect(parseDecimal(input)).toBeNull(),
   );
+});
+
+describe('formatSignedBRL', () => {
+  it.each([
+    [11.3, '+R$ 11,30'],
+    [-2.97, '−R$ 2,97'],
+    [0, 'R$ 0,00'],
+  ])('formats %s as %s', (amount, expected) => {
+    expect(formatSignedBRL(amount)).toBe(expected);
+  });
+});
+
+describe('formatIsoMonth', () => {
+  it('shows the month and the year of a reference date without shifting time zones', () => {
+    expect(formatIsoMonth('2026-11-27')).toBe('nov/2026');
+    expect(formatIsoMonth('2027-01-01')).toBe('jan/2027');
+  });
 });

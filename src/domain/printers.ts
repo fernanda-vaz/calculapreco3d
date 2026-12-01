@@ -1,4 +1,14 @@
-import type { Printer } from './types';
+import type { PowerBasis, Printer } from './types';
+
+/** `printerId` of a printer that is not in the catalog; its power is typed by the user. */
+export const CUSTOM_PRINTER_ID = 'outra';
+export const CUSTOM_PRINTER_LABEL = 'Outra';
+
+export const POWER_BASIS_LABELS: Record<PowerBasis, string> = {
+  fabricante: 'medição do fabricante',
+  terceiros: 'medição de terceiros',
+  estimativa: 'estimativa',
+};
 
 export const PRINTERS: readonly Printer[] = [
   {

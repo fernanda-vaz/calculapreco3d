@@ -1,7 +1,7 @@
 'use client';
 
 import { useId } from 'react';
-import styles from './ui.module.css';
+import styles from './fields.module.css';
 
 type SegmentedControlProps = {
   label: string;
@@ -39,7 +39,8 @@ export function SegmentedControl({
           </label>
         ))}
       </div>
-      {error && <p id={errorId} className={styles.error}>{error}</p>}
+{/* Always in the tree, so an error that appears while typing is announced. */}
+      <div aria-live="polite">{error && <p id={errorId} className={styles.error}>{error}</p>}</div>
     </fieldset>
   );
 }
