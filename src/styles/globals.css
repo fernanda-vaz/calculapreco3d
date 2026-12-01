@@ -76,6 +76,14 @@ body {
   }
 }
 
+/* From 1024px the TabBar becomes a sidebar, so the reserved space moves to the left. */
+@media screen and (min-width: 1024px) {
+  body {
+    padding-bottom: 0;
+    padding-inline-start: calc(var(--sidebar-width) + max(var(--space-4), env(safe-area-inset-left)));
+  }
+}
+
 @media print {
   body {
     padding-bottom: 0;
