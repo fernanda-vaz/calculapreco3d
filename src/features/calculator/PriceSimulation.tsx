@@ -10,6 +10,7 @@ import { Detail } from '@/components/layout/Notice';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { NumberField } from '@/components/ui/NumberField';
 import { Pill } from '@/components/ui/Pill';
+import { StatCell } from '@/components/ui/StatCell';
 import styles from './calculator.module.css';
 
 type PriceSimulationProps = {
@@ -47,14 +48,10 @@ export function PriceSimulation({ cost, channels, taxRate }: PriceSimulationProp
                       : result.belowMinimumMargin && <Pill tone="warning">Margem abaixo de 10%</Pill>}
                   </div>
                   <dl className={styles.simulationMetrics}>
-                    <div>
-                      <dt>{result.isLoss ? 'Prejuízo' : 'Lucro'}</dt>
-                      <dd className={result.isLoss ? styles.loss : undefined}>{formatSignedBRL(result.profit)}</dd>
-                    </div>
-                    <div>
-                      <dt>Margem real</dt>
-                      <dd className={result.isLoss ? styles.loss : undefined}>{formatPercent(result.margin).replace(/^-/, '−')}</dd>
-                    </div>
+                    <StatCell label={result.isLoss ? 'Prejuízo' : 'Lucro'}
+                      value={<span className={result.isLoss ? styles.loss : undefined}>{formatSignedBRL(result.profit)}</span>} />
+                    <StatCell label="Margem real"
+                      value={<span className={result.isLoss ? styles.loss : undefined}>{formatPercent(result.margin).replace(/^-/, '−')}</span>} />
                   </dl>
                 </>
               )}

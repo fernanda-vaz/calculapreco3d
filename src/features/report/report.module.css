@@ -356,6 +356,8 @@
   }
 
   .tableWrap {
+    /* When a piece does not fit one page, the break falls between its tables. */
+    break-inside: avoid;
     overflow: visible;
   }
 }
